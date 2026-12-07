@@ -8,6 +8,7 @@ import urllib.parse
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
 DATA_FILE = os.path.join(DATA_DIR, 'submissions.json')
+UPLOAD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uploads', 'shorts')
 ADMIN_PASS = '192848@joy'
 LOCK = threading.Lock()
 
@@ -15,13 +16,17 @@ LOCK = threading.Lock()
 def load_data():
     os.makedirs(DATA_DIR, exist_ok=True)
     if not os.path.exists(DATA_FILE):
-        return {'bookings': [], 'messages': []}
+        return {'bookings': [], 'messages': [], 'shorts': []}
     try:
         with open(DATA_FILE, 'r', encoding='utf-8') as f:
             data = json.load(f)
-        return {'bookings': data.get('bookings', []), 'messages': data.get('messages', [])}
+        return {
+            'bookings': data.get('bookings', []),
+            'messages': data.get('messages', []),
+            'shorts': data.get('shorts', []),
+        }
     except Exception:
-        return {'bookings': [], 'messages': []}
+        return {'bookings': [], 'messages': [], 'shorts': []}
 
 
 def save_data(data):
@@ -50,7 +55,7 @@ class AppHandler(http.server.SimpleHTTPRequestHandler):
 
     def read_json(self):
         length = int(self.headers.get('Content-Length', 0))
-        if length <= 0 or length > 1024 * 1024:
+        if length <= 0 or length > 80 * 1024 * 1024:
             return {}
         raw = self.rfile.read(length)
         return json.loads(raw.decode('utf-8'))
@@ -60,6 +65,10 @@ class AppHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urllib.parse.urlsplit(self.path)
+        if parsed.path == '/api/shorts':
+            with LOCK:
+                data = load_data()
+            return self.send_json(200, {'ok': True, 'shorts': data.get('shorts', [])})
         if parsed.path == '/api/admin/data':
             if not self.check_auth():
                 return self.send_json(401, {'ok': False, 'error': 'Invalid password'})
@@ -120,13 +129,56 @@ class AppHandler(http.server.SimpleHTTPRequestHandler):
                 return self.send_json(200, {'ok': True})
             return self.send_json(401, {'ok': False, 'error': 'Invalid password'})
 
+        if parsed.path == '/api/admin/shorts':
+            if not self.check_auth():
+                return self.send_json(401, {'ok': False, 'error': 'Unauthorized'})
+            import base64, re
+            title = str(body.get('title', '')).strip()
+            location = str(body.get('location', '')).strip()
+            youtube_url = str(body.get('youtubeUrl', '')).strip()
+            file_name = str(body.get('fileName', '')).strip()
+            file_b64 = str(body.get('fileData', '')).strip()
+            video_url = ''
+            kind = 'youtube'
+            if file_b64 and file_name:
+                os.makedirs(UPLOAD_DIR, exist_ok=True)
+                ext = os.path.splitext(file_name)[1].lower()
+                if ext not in ('.mp4', '.webm', '.mov', '.m4v'):
+                    ext = '.mp4'
+                safe_name = f"short_{int(time.time() * 1000)}{ext}"
+                if ',' in file_b64:
+                    file_b64 = file_b64.split(',', 1)[1]
+                with open(os.path.join(UPLOAD_DIR, safe_name), 'wb') as vf:
+                    vf.write(base64.b64decode(file_b64))
+                video_url = f'uploads/shorts/{safe_name}'
+                kind = 'video'
+            elif youtube_url:
+                video_url = youtube_url
+                kind = 'youtube'
+            else:
+                return self.send_json(400, {'ok': False, 'error': 'Provide a YouTube Shorts URL or video file'})
+
+            with LOCK:
+                data = load_data()
+                entry = {
+                    'id': f'SH-{int(time.time() * 1000)}',
+                    'createdAt': time.strftime('%Y-%m-%d %H:%M:%S'),
+                    'title': title,
+                    'location': location,
+                    'kind': kind,
+                    'url': video_url,
+                }
+                data.setdefault('shorts', []).insert(0, entry)
+                save_data(data)
+            return self.send_json(201, {'ok': True, 'short': entry})
+
         if parsed.path == '/api/admin/update':
             if not self.check_auth():
                 return self.send_json(401, {'ok': False, 'error': 'Unauthorized'})
-            kind = body.get('kind')  # 'bookings' or 'messages'
+            kind = body.get('kind')  # 'bookings', 'messages', or 'shorts'
             item_id = body.get('id')
             action = body.get('action')  # 'status' or 'delete'
-            if kind not in ('bookings', 'messages'):
+            if kind not in ('bookings', 'messages', 'shorts'):
                 return self.send_json(400, {'ok': False, 'error': 'Invalid kind'})
             with LOCK:
                 data = load_data()

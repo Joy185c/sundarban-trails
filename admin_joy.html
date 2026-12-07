@@ -74,9 +74,21 @@
     .item-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:14px;border-top:1px solid #edf1ea}
     .action-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .empty{text-align:center;padding:48px 20px;background:#fff;border:1px dashed #cfd9cc;border-radius:16px;color:#68776c}
+    .short-form{background:#fff;border:1px solid #dfe6dc;border-radius:16px;padding:24px;margin-bottom:24px}
+    .short-form h2{margin:0 0 16px;font-size:18px;color:#103b2c}
+    .short-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+    .short-fields label{font-size:13px;font-weight:600;color:#43564a}
+    .short-fields input{width:100%;margin-top:6px;padding:10px 12px;border:1px solid #cfd9cc;border-radius:8px;background:#fbfcf9;font-size:13px}
+    .admin-shorts-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .admin-short{background:#fff;border:1px solid #dfe6dc;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+    .admin-short-frame{position:relative;width:100%;aspect-ratio:9/16;background:#08291e}
+    .admin-short-frame iframe,.admin-short-frame video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;display:block}
+    .admin-short-body{padding:14px;display:flex;flex-direction:column;gap:8px}
+    .admin-short-body small{font-size:11px;color:#5f7a58;font-weight:600}
+    .admin-short-body strong{font-size:15px;color:#103b2c}
 
-    @media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.details-grid{grid-template-columns:repeat(2,1fr)}}
-    @media(max-width:560px){.stats{grid-template-columns:1fr}.details-grid{grid-template-columns:1fr}}
+    @media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.details-grid{grid-template-columns:repeat(2,1fr)}.admin-shorts-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:560px){.stats{grid-template-columns:1fr}.details-grid{grid-template-columns:1fr}.short-fields{grid-template-columns:1fr}.admin-shorts-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -126,12 +138,37 @@
         <div class="tabs">
           <button class="tab active" data-tab="bookings" type="button">বুকিংসমূহ (<span id="tabBCount">0</span>)</button>
           <button class="tab" data-tab="messages" type="button">মেসেজসমূহ (<span id="tabMCount">0</span>)</button>
+          <button class="tab" data-tab="shorts" type="button">সফল ট্যুর Shorts (<span id="tabSCount">0</span>)</button>
         </div>
         <input id="searchInput" class="search" type="search" placeholder="নাম, ইমেইল, ফোন বা গন্তব্য খুঁজুন...">
       </div>
 
       <section id="bookingsList" class="list"></section>
       <section id="messagesList" class="list" hidden></section>
+      <section id="shortsSection" hidden>
+        <form id="shortForm" class="short-form">
+          <h2>নতুন সফল ট্যুর Short যুক্ত করুন (9:16 YouTube Shorts অনুপাত)</h2>
+          <div class="short-fields">
+            <label>শিরোনাম
+              <input id="shortTitle" required placeholder="যেমন: সাজেক মেঘের ভোর ট্যুর">
+            </label>
+            <label>স্থান (ঐচ্ছিক)
+              <input id="shortLocation" placeholder="যেমন: সাজেক ভ্যালি">
+            </label>
+            <label>YouTube Shorts লিংক
+              <input id="shortUrl" type="url" placeholder="https://youtube.com/shorts/...">
+            </label>
+            <label>অথবা ভিডিও ফাইল আপলোড (.mp4 / .webm)
+              <input id="shortFile" type="file" accept="video/mp4,video/webm,video/quicktime">
+            </label>
+          </div>
+          <div class="action-group">
+            <button class="btn btn-dark" type="submit">Short আপলোড / যুক্ত করুন ↗</button>
+            <span id="shortStatus" style="font-size:13px;color:#103b2c"></span>
+          </div>
+        </form>
+        <div id="adminShortsGrid" class="admin-shorts-grid"></div>
+      </section>
     </main>
   </div>
 
@@ -139,9 +176,13 @@
     const PASS_KEY = 'st-admin-pass';
     const FALLBACK_PASS = '192848@joy';
     let currentTab = 'bookings';
-    let state = { bookings: [], messages: [] };
+    let state = { bookings: [], messages: [], shorts: [] };
 
     const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const ytId = u => {
+      const m = String(u || '').match(/(?:youtube\.com\/(?:shorts\/|watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      return m ? m[1] : '';
+    };
     const waPhone = p => {
       let digits = String(p || '').replace(/\D/g, '');
       if (digits.startsWith('01')) digits = '88' + digits;
@@ -158,16 +199,19 @@
           const data = await res.json();
           state.bookings = data.bookings || [];
           state.messages = data.messages || [];
+          state.shorts = data.shorts || [];
           ok = true;
         } else if (res.status === 404 && pass === FALLBACK_PASS) {
           state.bookings = JSON.parse(localStorage.getItem('st-bookings') || '[]');
           state.messages = JSON.parse(localStorage.getItem('st-messages') || '[]');
+          state.shorts = JSON.parse(localStorage.getItem('st-shorts') || '[]');
           ok = true;
         }
       } catch (_) {
         if (pass === FALLBACK_PASS) {
           state.bookings = JSON.parse(localStorage.getItem('st-bookings') || '[]');
           state.messages = JSON.parse(localStorage.getItem('st-messages') || '[]');
+          state.shorts = JSON.parse(localStorage.getItem('st-shorts') || '[]');
           ok = true;
         }
       }
@@ -190,7 +234,7 @@
         });
       } catch (_) {}
       // Also sync localStorage
-      const lsKey = kind === 'bookings' ? 'st-bookings' : 'st-messages';
+      const lsKey = kind === 'bookings' ? 'st-bookings' : (kind === 'messages' ? 'st-messages' : 'st-shorts');
       if (action === 'delete') {
         state[kind] = state[kind].filter(x => x.id !== id);
       } else if (action === 'status') {
@@ -209,8 +253,10 @@
       document.getElementById('statPending').textContent = state.bookings.filter(b => b.status === 'Pending').length;
       document.getElementById('statMessages').textContent = state.messages.length;
       document.getElementById('statUnread').textContent = state.messages.filter(m => m.status === 'Unread').length;
+      const sList = state.shorts.filter(s => JSON.stringify(s).toLowerCase().includes(q));
       document.getElementById('tabBCount').textContent = bList.length;
       document.getElementById('tabMCount').textContent = mList.length;
+      document.getElementById('tabSCount').textContent = sList.length;
 
       const bWrap = document.getElementById('bookingsList');
       bWrap.innerHTML = bList.length ? bList.map(b => {
@@ -280,6 +326,24 @@
           </article>
         `;
       }).join('') : '<div class="empty">এখনো কোনো মেসেজ পাওয়া যায়নি।</div>';
+
+      const sWrap = document.getElementById('adminShortsGrid');
+      sWrap.innerHTML = sList.length ? sList.map(s => {
+        const id = s.kind === 'youtube' ? ytId(s.url) : '';
+        const media = id
+          ? `<iframe src="https://www.youtube.com/embed/${esc(id)}?rel=0" allowfullscreen loading="lazy"></iframe>`
+          : `<video src="${esc(s.url)}" controls playsinline preload="metadata"></video>`;
+        return `
+          <article class="admin-short">
+            <div class="admin-short-frame">${media}</div>
+            <div class="admin-short-body">
+              ${s.location ? `<small>${esc(s.location)}</small>` : ''}
+              <strong>${esc(s.title)}</strong>
+              <button class="btn btn-danger" type="button" onclick="updateItem('shorts','${esc(s.id)}','delete')">Delete</button>
+            </div>
+          </article>
+        `;
+      }).join('') : '<div class="empty" style="grid-column:1/-1">এখনো কোনো সফল ট্যুর Short আপলোড করা হয়নি।</div>';
     }
 
     document.getElementById('loginForm').addEventListener('submit', async e => {
@@ -296,7 +360,59 @@
       document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === btn));
       document.getElementById('bookingsList').hidden = currentTab !== 'bookings';
       document.getElementById('messagesList').hidden = currentTab !== 'messages';
+      document.getElementById('shortsSection').hidden = currentTab !== 'shorts';
     }));
+
+    document.getElementById('shortForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const title = document.getElementById('shortTitle').value.trim();
+      const location = document.getElementById('shortLocation').value.trim();
+      const youtubeUrl = document.getElementById('shortUrl').value.trim();
+      const file = document.getElementById('shortFile').files[0];
+      const st = document.getElementById('shortStatus');
+      if (!youtubeUrl && !file) {
+        st.textContent = 'YouTube Shorts লিংক অথবা একটি ভিডিও ফাইল দিন।';
+        return;
+      }
+      st.textContent = 'আপলোড হচ্ছে...';
+      let payload = { title, location, youtubeUrl };
+      if (file) {
+        const b64 = await new Promise((res, rej) => {
+          const fr = new FileReader();
+          fr.onload = () => res(fr.result);
+          fr.onerror = rej;
+          fr.readAsDataURL(file);
+        });
+        payload = { title, location, fileName: file.name, fileData: b64 };
+      }
+      const pass = getPass();
+      try {
+        const r = await fetch('/api/admin/shorts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': pass },
+          body: JSON.stringify(payload)
+        });
+        if (r.ok) {
+          const d = await r.json();
+          state.shorts.unshift(d.short);
+          try { localStorage.setItem('st-shorts', JSON.stringify(state.shorts)); } catch (_) {}
+          st.textContent = 'সফলভাবে যুক্ত হয়েছে!';
+          e.target.reset();
+          render();
+          return;
+        }
+      } catch (_) {}
+      if (youtubeUrl) {
+        const entry = { id: 'SH-' + Date.now(), createdAt: new Date().toISOString().slice(0,19).replace('T',' '), title, location, kind: 'youtube', url: youtubeUrl };
+        state.shorts.unshift(entry);
+        try { localStorage.setItem('st-shorts', JSON.stringify(state.shorts)); } catch (_) {}
+        st.textContent = 'লোকাল ব্রাউজারে যুক্ত হয়েছে!';
+        e.target.reset();
+        render();
+      } else {
+        st.textContent = 'ফাইল আপলোডের জন্য লোকাল সার্ভার (python server.py) চালু থাকতে হবে।';
+      }
+    });
 
     document.getElementById('searchInput').addEventListener('input', render);
     document.getElementById('refreshBtn').addEventListener('click', () => verifyAndLoad(getPass()));

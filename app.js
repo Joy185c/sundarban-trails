@@ -189,4 +189,30 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(q.get('destination')&&document.querySelector('#destination'))document.querySelector('#destination').value=q.get('destination');
  if(q.get('package')&&pkg)pkg.value=({day:'3500',wild:'8900',deep:'14500'})[q.get('package')]||'8900';
  estimate();
+
+ const shortsGrid=document.querySelector('#shortsGrid');
+ const shortsEmpty=document.querySelector('#shortsEmpty');
+ if(shortsGrid){
+  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ytId=u=>{
+   const m=String(u||'').match(/(?:youtube\.com\/(?:shorts\/|watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+   return m?m[1]:'';
+  };
+  const renderShorts=list=>{
+   if(!list||!list.length){shortsGrid.innerHTML='';if(shortsEmpty)shortsEmpty.hidden=false;return;}
+   if(shortsEmpty)shortsEmpty.hidden=true;
+   shortsGrid.innerHTML=list.map(s=>{
+    const id=s.kind==='youtube'?ytId(s.url):'';
+    const media=id
+     ?`<iframe src="https://www.youtube.com/embed/${esc(id)}?rel=0" title="${esc(s.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
+     :`<video src="${esc(s.url)}" controls playsinline preload="metadata"></video>`;
+    return `<article class="short-card"><div class="short-frame">${media}</div><div class="short-cap">${s.location?`<small>${esc(s.location)}</small>`:''}<h3>${esc(s.title)}</h3></div></article>`;
+   }).join('');
+  };
+  fetch('/api/shorts').then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+   if(d&&Array.isArray(d.shorts))renderShorts(d.shorts);
+  }).catch(()=>{
+   try{renderShorts(JSON.parse(localStorage.getItem('st-shorts')||'[]'));}catch(_){renderShorts([]);}
+  });
+ }
 });
