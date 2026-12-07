@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Panel | Sundarban Trails</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <style>
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;background:#f5f5ee;color:#1b2b22;font:15px/1.6 "Hind Siliguri",Manrope,sans-serif;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    button,input{font-family:inherit}
+    :focus-visible{outline:2px solid #103b2c;outline-offset:2px}
+    .wrap{width:min(1180px,calc(100% - 32px));margin:auto}
+
+    /* Login Gate */
+    .gate{min-height:100svh;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,rgba(8,41,30,.92),rgba(7,30,22,.96)),url('images/tea-garden.jpg') center/cover no-repeat}
+    .login-card{width:min(400px,100%);background:#fff;border:1px solid #dfe6dc;border-radius:16px;padding:32px;box-shadow:0 20px 48px rgba(5,20,14,.28)}
+    .login-brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+    .login-brand img{width:36px;height:36px;border-radius:8px}
+    .login-brand strong{display:block;font:700 14px Manrope,sans-serif;color:#103b2c;letter-spacing:.04em}
+    .login-brand small{display:block;font-size:12px;color:#68776c}
+    .login-card h1{margin:0 0 8px;font-size:24px;color:#103b2c}
+    .login-card p{margin:0 0 20px;font-size:13px;color:#5c6b60}
+    .login-card label{display:block;font-size:13px;font-weight:600;color:#43564a;margin-bottom:16px}
+    .login-card input{width:100%;margin-top:8px;padding:12px 14px;border:1px solid #cfd9cc;border-radius:8px;background:#fbfcf9;font-size:14px;outline:none}
+    .login-card input:focus{border-color:#103b2c}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border:0;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:background-color .18s ease-out,color .18s ease-out,border-color .18s ease-out}
+    .btn-dark{background:#103b2c;color:#fff}.btn-dark:hover{background:#18523e}
+    .btn-lime{background:#d9ef83;color:#09291e}.btn-lime:hover{background:#e5f5a4}
+    .btn-outline{background:#fff;border:1px solid #cfd9cc;color:#103b2c}.btn-outline:hover{border-color:#103b2c}
+    .btn-danger{background:#fdf2f2;border:1px solid #f0caca;color:#9b2c2c}.btn-danger:hover{background:#fbe4e4}
+    .err{color:#b44235;font-size:12px;margin:8px 0 0;min-height:18px}
+
+    /* Dashboard */
+    .topbar{background:#0b291e;color:#fff;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+    .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .topbar-brand{display:flex;align-items:center;gap:10px;font:700 13px Manrope,sans-serif;letter-spacing:.05em}
+    .topbar-brand img{width:32px;height:32px;border-radius:8px}
+    .topbar-brand small{display:block;font-weight:500;font-size:11px;color:#b7cbb7;letter-spacing:0}
+    .topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+    .main{padding:32px 0 64px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+    .stat{background:#fff;border:1px solid #dfe6dc;border-radius:14px;padding:20px}
+    .stat small{display:block;font-size:12px;color:#68776c;margin-bottom:4px}
+    .stat b{font:700 28px Manrope,"Hind Siliguri",sans-serif;font-variant-numeric:tabular-nums;color:#103b2c}
+
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+    .tabs{display:inline-flex;background:#e6ede2;padding:4px;border-radius:10px;gap:4px}
+    .tab{padding:8px 16px;border:0;border-radius:8px;background:transparent;font-size:13px;font-weight:600;color:#43564a;cursor:pointer}
+    .tab.active{background:#103b2c;color:#fff}
+    .search{padding:10px 14px;border:1px solid #cfd9cc;border-radius:8px;background:#fff;font-size:13px;width:min(300px,100%)}
+
+    .list{display:grid;gap:16px}
+    .item{background:#fff;border:1px solid #dfe6dc;border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(11,43,29,.04)}
+    .item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid #edf1ea;margin-bottom:16px}
+    .item-title{margin:0;font-size:18px;color:#103b2c}
+    .item-meta{font-size:12px;color:#68776c;margin-top:2px;font-family:Manrope,"Hind Siliguri",sans-serif}
+    .badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600}
+    .b-pending,.b-unread{background:#fef3c7;color:#92400e}
+    .b-confirmed,.b-replied{background:#dcfce7;color:#166534}
+    .b-cancelled{background:#fee2e2;color:#991b1b}
+
+    .details-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 16px;margin-bottom:16px}
+    .field small{display:block;font-size:11px;color:#68776c}
+    .field span,.field a{font-size:13px;font-weight:600;color:#1b2b22;word-break:break-word}
+    .field a:hover{color:#103b2c;text-decoration:underline}
+    .note-box{background:#f7f9f5;border:1px solid #e6ede2;border-radius:10px;padding:12px 14px;font-size:13px;color:#35463b;margin-bottom:16px}
+
+    .item-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:14px;border-top:1px solid #edf1ea}
+    .action-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .empty{text-align:center;padding:48px 20px;background:#fff;border:1px dashed #cfd9cc;border-radius:16px;color:#68776c}
+
+    @media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.details-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:560px){.stats{grid-template-columns:1fr}.details-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <section id="loginGate" class="gate">
+    <form id="loginForm" class="login-card">
+      <div class="login-brand">
+        <img src="logo.svg" alt="">
+        <div>
+          <strong>SUNDARBAN TRAILS</strong>
+          <small>Admin Control Panel</small>
+        </div>
+      </div>
+      <h1>অ্যাডমিন লগইন</h1>
+      <p>বুকিং ও ভিজিটর মেসেজ দেখতে পাসওয়ার্ড দিন।</p>
+      <label>পাসওয়ার্ড
+        <input id="adminPass" type="password" required placeholder="পাসওয়ার্ড লিখুন" autocomplete="current-password">
+      </label>
+      <button class="btn btn-dark" style="width:100%" type="submit">প্রবেশ করুন ↗</button>
+      <p id="loginErr" class="err"></p>
+    </form>
+  </section>
+
+  <div id="dashboard" hidden>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="topbar-brand">
+          <img src="logo.svg" alt="">
+          <div>SUNDARBAN TRAILS<small>Admin Panel · Bookings & Messages</small></div>
+        </div>
+        <div class="topbar-actions">
+          <button id="refreshBtn" class="btn btn-lime" type="button">রিফ্রেশ ↺</button>
+          <a class="btn btn-outline" href="/">সাইট দেখুন ↗</a>
+          <button id="logoutBtn" class="btn btn-outline" type="button">লগআউট</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap main">
+      <section class="stats">
+        <article class="stat"><small>মোট বুকিং অনুরোধ</small><b id="statBookings">0</b></article>
+        <article class="stat"><small>অপেক্ষমাণ বুকিং (Pending)</small><b id="statPending">0</b></article>
+        <article class="stat"><small>মোট বার্তা (Messages)</small><b id="statMessages">0</b></article>
+        <article class="stat"><small>অপঠিত বার্তা (Unread)</small><b id="statUnread">0</b></article>
+      </section>
+
+      <div class="toolbar">
+        <div class="tabs">
+          <button class="tab active" data-tab="bookings" type="button">বুকিংসমূহ (<span id="tabBCount">0</span>)</button>
+          <button class="tab" data-tab="messages" type="button">মেসেজসমূহ (<span id="tabMCount">0</span>)</button>
+        </div>
+        <input id="searchInput" class="search" type="search" placeholder="নাম, ইমেইল, ফোন বা গন্তব্য খুঁজুন...">
+      </div>
+
+      <section id="bookingsList" class="list"></section>
+      <section id="messagesList" class="list" hidden></section>
+    </main>
+  </div>
+
+  <script>
+    const PASS_KEY = 'st-admin-pass';
+    const FALLBACK_PASS = '192848@joy';
+    let currentTab = 'bookings';
+    let state = { bookings: [], messages: [] };
+
+    const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const waPhone = p => {
+      let digits = String(p || '').replace(/\D/g, '');
+      if (digits.startsWith('01')) digits = '88' + digits;
+      return digits;
+    };
+
+    const getPass = () => sessionStorage.getItem(PASS_KEY) || '';
+
+    async function verifyAndLoad(pass) {
+      let ok = false;
+      try {
+        const res = await fetch('/api/admin/data', { headers: { 'X-Admin-Pass': pass } });
+        if (res.ok) {
+          const data = await res.json();
+          state.bookings = data.bookings || [];
+          state.messages = data.messages || [];
+          ok = true;
+        }
+      } catch (_) {
+        if (pass === FALLBACK_PASS) {
+          state.bookings = JSON.parse(localStorage.getItem('st-bookings') || '[]');
+          state.messages = JSON.parse(localStorage.getItem('st-messages') || '[]');
+          ok = true;
+        }
+      }
+      if (ok) {
+        sessionStorage.setItem(PASS_KEY, pass);
+        document.getElementById('loginGate').hidden = true;
+        document.getElementById('dashboard').hidden = false;
+        render();
+      }
+      return ok;
+    }
+
+    async function updateItem(kind, id, action, status) {
+      const pass = getPass();
+      try {
+        await fetch('/api/admin/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': pass },
+          body: JSON.stringify({ kind, id, action, status })
+        });
+      } catch (_) {}
+      // Also sync localStorage
+      const lsKey = kind === 'bookings' ? 'st-bookings' : 'st-messages';
+      if (action === 'delete') {
+        state[kind] = state[kind].filter(x => x.id !== id);
+      } else if (action === 'status') {
+        state[kind].forEach(x => { if (x.id === id) x.status = status; });
+      }
+      try { localStorage.setItem(lsKey, JSON.stringify(state[kind])); } catch (_) {}
+      render();
+    }
+
+    function render() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const bList = state.bookings.filter(b => JSON.stringify(b).toLowerCase().includes(q));
+      const mList = state.messages.filter(m => JSON.stringify(m).toLowerCase().includes(q));
+
+      document.getElementById('statBookings').textContent = state.bookings.length;
+      document.getElementById('statPending').textContent = state.bookings.filter(b => b.status === 'Pending').length;
+      document.getElementById('statMessages').textContent = state.messages.length;
+      document.getElementById('statUnread').textContent = state.messages.filter(m => m.status === 'Unread').length;
+      document.getElementById('tabBCount').textContent = bList.length;
+      document.getElementById('tabMCount').textContent = mList.length;
+
+      const bWrap = document.getElementById('bookingsList');
+      bWrap.innerHTML = bList.length ? bList.map(b => {
+        const stClass = b.status === 'Confirmed' ? 'b-confirmed' : (b.status === 'Cancelled' ? 'b-cancelled' : 'b-pending');
+        const waNum = waPhone(b.phone);
+        const waText = encodeURIComponent(`হ্যালো ${b.fullName}, Sundarban Trails থেকে বলছি। আপনার ${b.destinationLabel || b.destination} ভ্রমণ বুকিং (${b.id}) সম্পর্কে কথা বলতে চাই।`);
+        const mailSub = encodeURIComponent(`Sundarban Trails Booking Inquiry (${b.id})`);
+        return `
+          <article class="item">
+            <div class="item-head">
+              <div>
+                <h2 class="item-title">${esc(b.fullName)}</h2>
+                <div class="item-meta">${esc(b.id)} · ${esc(b.createdAt)}</div>
+              </div>
+              <span class="badge ${stClass}">${esc(b.status)}</span>
+            </div>
+            <div class="details-grid">
+              <div class="field"><small>ফোন / WhatsApp</small><a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></div>
+              <div class="field"><small>ইমেইল</small><a href="mailto:${esc(b.email)}">${esc(b.email)}</a></div>
+              <div class="field"><small>গন্তব্য</small><span>${esc(b.destinationLabel || b.destination)}</span></div>
+              <div class="field"><small>ভ্রমণের তারিখ</small><span>${esc(b.travelDate)}</span></div>
+              <div class="field"><small>ভ্রমণকারী</small><span>${esc(b.travellers)} জন (${esc(b.tourType)})</span></div>
+              <div class="field"><small>প্যাকেজ</small><span>${esc(b.packageName || '—')}</span></div>
+              <div class="field"><small>অ্যাড-অন</small><span>${(b.addons && b.addons.length) ? esc(b.addons.join(', ')) : 'নেই'}</span></div>
+              <div class="field"><small>আনুমানিক মোট</small><span>${esc(b.estimatedTotal || '—')}</span></div>
+            </div>
+            ${b.notes ? `<div class="note-box"><strong>বিশেষ নোট:</strong> ${esc(b.notes)}</div>` : ''}
+            <div class="item-actions">
+              <div class="action-group">
+                ${waNum ? `<a class="btn btn-lime" href="https://wa.me/${waNum}?text=${waText}" target="_blank" rel="noopener noreferrer">WhatsApp চ্যাট ↗</a>` : ''}
+                <a class="btn btn-outline" href="tel:${esc(b.phone)}">কল করুন</a>
+                <a class="btn btn-outline" href="mailto:${esc(b.email)}?subject=${mailSub}">ইমেইল পাঠান</a>
+              </div>
+              <div class="action-group">
+                <button class="btn btn-dark" type="button" onclick="updateItem('bookings','${esc(b.id)}','status','Confirmed')">Confirm</button>
+                <button class="btn btn-outline" type="button" onclick="updateItem('bookings','${esc(b.id)}','status','Cancelled')">Cancel</button>
+                <button class="btn btn-danger" type="button" onclick="updateItem('bookings','${esc(b.id)}','delete')">Delete</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('') : '<div class="empty">এখনো কোনো বুকিং অনুরোধ পাওয়া যায়নি।</div>';
+
+      const mWrap = document.getElementById('messagesList');
+      mWrap.innerHTML = mList.length ? mList.map(m => {
+        const stClass = m.status === 'Replied' ? 'b-replied' : 'b-unread';
+        const mailSub = encodeURIComponent(`Re: ${m.subject || 'Sundarban Trails Inquiry'}`);
+        return `
+          <article class="item">
+            <div class="item-head">
+              <div>
+                <h2 class="item-title">${esc(m.name)} — <span style="font-weight:500;color:#5c6b60">${esc(m.subject)}</span></h2>
+                <div class="item-meta">${esc(m.id)} · ${esc(m.createdAt)} · <a href="mailto:${esc(m.email)}" style="text-decoration:underline">${esc(m.email)}</a></div>
+              </div>
+              <span class="badge ${stClass}">${esc(m.status)}</span>
+            </div>
+            <div class="note-box">${esc(m.message)}</div>
+            <div class="item-actions">
+              <div class="action-group">
+                <a class="btn btn-lime" href="mailto:${esc(m.email)}?subject=${mailSub}">ইমেইলে উত্তর দিন ↗</a>
+              </div>
+              <div class="action-group">
+                <button class="btn btn-dark" type="button" onclick="updateItem('messages','${esc(m.id)}','status','Replied')">Mark Replied</button>
+                <button class="btn btn-danger" type="button" onclick="updateItem('messages','${esc(m.id)}','delete')">Delete</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('') : '<div class="empty">এখনো কোনো মেসেজ পাওয়া যায়নি।</div>';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const pass = document.getElementById('adminPass').value.trim();
+      const err = document.getElementById('loginErr');
+      err.textContent = '';
+      const ok = await verifyAndLoad(pass);
+      if (!ok) err.textContent = 'ভুল পাসওয়ার্ড! অনুগ্রহ করে সঠিক পাসওয়ার্ড দিন।';
+    });
+
+    document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
+      currentTab = btn.dataset.tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === btn));
+      document.getElementById('bookingsList').hidden = currentTab !== 'bookings';
+      document.getElementById('messagesList').hidden = currentTab !== 'messages';
+    }));
+
+    document.getElementById('searchInput').addEventListener('input', render);
+    document.getElementById('refreshBtn').addEventListener('click', () => verifyAndLoad(getPass()));
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      sessionStorage.removeItem(PASS_KEY);
+      location.reload();
+    });
+
+    if (getPass()) verifyAndLoad(getPass());
+  </script>
+</body>
+</html>
