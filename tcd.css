@@ -66,7 +66,8 @@ body.en .tcd-hero h1 em{font-family:Georgia,serif;font-style:italic}
 .ig-post{background:#fff;border:1px solid #dfe6dc;border-radius:16px;overflow:hidden;box-shadow:0 6px 24px rgba(11,43,29,.06)}
 .ig-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #edf1ea}
 .ig-user{display:flex;align-items:center;gap:10px;min-width:0}
-.ig-avatar{width:36px;height:36px;border-radius:50%;background:#103b2c;color:#d9ef83;display:grid;place-items:center;font:700 13px Manrope,sans-serif;flex-shrink:0}
+.ig-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid #d9ef8366}
+.ig-cmt-avatar{width:22px;height:22px;border-radius:50%;object-fit:cover;flex-shrink:0;margin-top:2px}
 .ig-user-meta strong{display:block;font-size:14px;color:#103b2c;line-height:1.25}
 .ig-user-meta small{display:block;font-size:11px;color:#68776c}
 .ig-head-right{display:flex;align-items:center;gap:8px}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <circle cx="32" cy="32" r="32" fill="#103b2c"/>
+  <circle cx="32" cy="32" r="29" stroke="#d9ef83" stroke-opacity="0.35" stroke-width="2"/>
+  <!-- Soft sun & hills background -->
+  <circle cx="45" cy="20" r="5" fill="#e2b73f"/>
+  <path d="M10 46L22 33L31 41L41 31L54 46V56H10V46Z" fill="#1b543f"/>
+  <!-- Traveler silhouette -->
+  <circle cx="32" cy="27" r="8" fill="#f5f5ee"/>
+  <path d="M18 52C18 42.5 24.2 37 32 37C39.8 37 46 42.5 46 52" fill="#d9ef83"/>
+</svg>

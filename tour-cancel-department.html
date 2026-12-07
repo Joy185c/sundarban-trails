@@ -155,7 +155,7 @@
         }
         return cmts.map(c => `
           <div class="ig-cmt">
-            <div><strong>${esc(c.author_name || 'Tour Planner')}</strong><span>${esc(c.comment_text)}</span></div>
+            <div style="display:flex;align-items:flex-start;gap:8px"><img class="ig-cmt-avatar" src="images/default-avatar.svg" alt=""><div><strong>${esc(c.author_name || 'Tour Planner')}</strong><span>${esc(c.comment_text)}</span></div></div>
             <small>${esc((c.created_at || '').slice(0, 16))}</small>
           </div>
         `).join('');
@@ -177,7 +177,7 @@
             <article class="ig-post">
               <div class="ig-head">
                 <div class="ig-user">
-                  <div class="ig-avatar">${esc(authorTitle.slice(0, 2).toUpperCase())}</div>
+                  <img class="ig-avatar" src="images/default-avatar.svg" alt="">
                   <div class="ig-user-meta">
                     <strong>${esc(authorTitle)}</strong>
                     <small>${esc(p.department_code)} · Sundarban Trails</small>
