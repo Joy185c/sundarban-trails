@@ -247,12 +247,12 @@ class AppHandler(http.server.SimpleHTTPRequestHandler):
                     'poster_url': f'uploads/tcd/{fname}',
                     'consent_given': True,
                     'subject_permission': True,
-                    'status': 'pending',
+                    'status': 'approved',
                     'created_at': time.strftime('%Y-%m-%d %H:%M:%S'),
                 }
                 posts.insert(0, entry)
                 save_data(data)
-            return self.send_json(201, {'ok': True, 'department_code': dept_code, 'status': 'pending'})
+            return self.send_json(201, {'ok': True, 'department_code': dept_code, 'status': 'approved'})
 
         if parsed.path == '/api/tcd/report':
             dept_code = str(body.get('department_code', '')).strip()[:20]

@@ -700,12 +700,21 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       if (res.ok) {
         const d = await res.json();
-        consentStatus.textContent = `সফলভাবে জমা হয়েছে (${d.department_code})! অ্যাডমিন অ্যাপ্রুভ করার পর এটি Tour Cancel Department-এ দেখা যাবে।`;
+        consentStatus.innerHTML = `সফলভাবে প্রকাশিত হয়েছে (<strong>${d.department_code}</strong>)! <a href="tour-cancel-department.html?id=${encodeURIComponent(d.department_code)}" style="text-decoration:underline;font-weight:700">এখনই দেখুন ↗</a>`;
         consentForm.reset();
         return;
       }
     } catch (_) {}
-    consentStatus.textContent = 'সার্ভার সংযোগ পাওয়া যায়নি—আপনার পোস্টারটি ডাউনলোড করে সংরক্ষণ করুন।';
+    try {
+      const arr = JSON.parse(localStorage.getItem('st-tcd-posts') || '[]');
+      const code = `TCD-${String(arr.length + 1).padStart(5, '0')}`;
+      arr.unshift({ ...payload, department_code: code, poster_url: posterDataUrl, status: 'approved', created_at: new Date().toISOString().slice(0, 19).replace('T', ' ') });
+      localStorage.setItem('st-tcd-posts', JSON.stringify(arr));
+      consentStatus.innerHTML = `সরাসরি প্রকাশিত হয়েছে (<strong>${code}</strong>)! <a href="tour-cancel-department.html?id=${encodeURIComponent(code)}" style="text-decoration:underline;font-weight:700">এখনই দেখুন ↗</a>`;
+      consentForm.reset();
+    } catch (_) {
+      consentStatus.textContent = 'প্রকাশ করা সম্ভব হয়নি—ডাউনলোড করে সংরক্ষণ করুন।';
+    }
   });
 
   if (document.fonts && document.fonts.ready) {

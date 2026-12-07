@@ -247,7 +247,11 @@
           render();
         })
         .catch(() => {
-          allPosts = [];
+          try {
+            allPosts = JSON.parse(localStorage.getItem('st-tcd-posts') || '[]');
+          } catch (_) {
+            allPosts = [];
+          }
           render();
         });
     });
