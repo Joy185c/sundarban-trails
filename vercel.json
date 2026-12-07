@@ -1,4 +1,18 @@
 {
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/api/bookings", "destination": "/api/site?action=bookings" },
+    { "source": "/api/messages", "destination": "/api/site?action=messages" },
+    { "source": "/api/shorts", "destination": "/api/site?action=shorts" },
+    { "source": "/api/tcd/posts", "destination": "/api/tcd?action=posts" },
+    { "source": "/api/tcd/submit", "destination": "/api/tcd?action=submit" },
+    { "source": "/api/tcd/comments", "destination": "/api/tcd?action=comments" },
+    { "source": "/api/tcd/report", "destination": "/api/tcd?action=report" },
+    { "source": "/api/admin/login", "destination": "/api/admin?action=login" },
+    { "source": "/api/admin/data", "destination": "/api/admin?action=data" },
+    { "source": "/api/admin/update", "destination": "/api/admin?action=update" },
+    { "source": "/api/admin/shorts", "destination": "/api/admin?action=shorts" },
+    { "source": "/api/admin/tcd", "destination": "/api/admin?action=tcd" }
+  ]
 }
