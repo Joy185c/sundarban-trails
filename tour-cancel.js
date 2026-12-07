@@ -4,15 +4,40 @@ document.addEventListener('DOMContentLoaded', () => {
   const ctx = canvas.getContext('2d');
   const SIZE = 1080;
 
-  const CAPTIONS = [
-    'ব্যাগ গুছিয়ে রাখলাম, আর উনি শেষ মুহূর্তে বললেন— "ভাই, আজকে হবে না!"',
-    'গ্রুপের সবার ছুটি ম্যানেজ হলো, শুধু ওনার ঘুম আর বাসার পারমিশন ম্যানেজ হলো না।',
-    'ট্যুরের আগের রাতে হঠাৎ রহস্যময় জ্বর ও অদৃশ্য কাজের চাপের বিশ্বরেকর্ড!',
-    'টিকিট কাটার সময় লাপাত্তা, আর ছবি আপলোডের সময় প্রথম কমেন্ট— "আমাকে নিলি না?"',
-    'প্রতিবার বলে "কনফার্ম!", কিন্তু বাস ছাড়ার ২ ঘণ্টা আগে ফোন সুইচ অফ।',
-    'প্ল্যানিং গ্রুপে সবচেয়ে অ্যাক্টিভ, কিন্তু যাওয়ার দিনেই সবচেয়ে বড় অজুহাত!',
-    'বাজেট, ছুটি, আবহাওয়া সব ঠিক—সমস্যা শুধু এই এক বন্ধুর মুড!'
-  ];
+  const CAPTION_BANK = {
+    'টাকা নাই ভাই!': [
+      'পকেট খালি, কিন্তু\nঅজুহাতের অভাব নাই!',
+      'ট্যুরের সময় টাকা নাই,\nকিন্তু বিরিয়ানির সময় ঠিকই আছে!'
+    ],
+    'পরীক্ষা সামনে!': [
+      'বই খোলে না সারাবছর,\nট্যুরের সময়ই যত পড়াশোনা!',
+      'পরীক্ষার দোহাই দিয়ে\nপাহাড় দেখা মিস করলো!'
+    ],
+    'বাসায় যেতে দিচ্ছে না!': [
+      'বয়স ২৫+, তবুও নাকি\nআম্মু-আব্বু পারমিশন দেয় না!',
+      'গেট পর্যন্ত এসেও\nবাসার কলে ইউ-টার্ন!'
+    ],
+    'ঘুম থেকে উঠতে পারবো না!': [
+      'সকাল ৬টার বাস মিস,\nকারণ ঘুমই নাকি আসল ট্যুর!',
+      '১০টা অ্যালার্ম দিয়েও\nউঠতে পারলো না বীর!'
+    ],
+    'আব্বু ডাকছে!': [
+      'ব্যাগ কাঁধে নিয়েও\nআব্বুর এক ডাকেই গায়েব!',
+      'ট্যুরের দিনেই নাকি\nবাসার সব জরুরি কাজ!'
+    ],
+    'পরে জানাবো!': [
+      '"পরে জানাবো" বলেই\nপুরো ট্যুরটাই ভ্যানিশ!',
+      'রিপ্লাই দেয় ৩ দিন পর,\nযখন সবাই ফিরে এসেছে!'
+    ],
+    'শরীর ভালো না!': [
+      'ট্যুরের আগের রাতেই\nরহস্যময় জ্বর আসে!',
+      'বাস ছাড়ার পরই নাকি\nএকদম সুস্থ হয়ে যায়!'
+    ],
+    '__custom__': [
+      'ব্যাগ গুছিয়ে রাখলাম,\nআর উনি লাস্ট মিনিটে গায়েব!',
+      'প্ল্যানিংয়ে সবার আগে,\nযাওয়ার দিনে নিখোঁজ!'
+    ]
+  };
 
   let state = {
     img: null,
@@ -22,11 +47,10 @@ document.addEventListener('DOMContentLoaded', () => {
     name: '',
     excuse: 'টাকা নাই ভাই!',
     customExcuse: '',
-    template: 'wanted',
-    caption: CAPTIONS[0]
+    captionIndex: 0,
+    caption: CAPTION_BANK['টাকা নাই ভাই!'][0]
   };
 
-  // Elements
   const dropZone = document.getElementById('dropZone');
   const photoInput = document.getElementById('photoInput');
   const fileErr = document.getElementById('fileErr');
@@ -39,10 +63,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const customCount = document.getElementById('customCount');
   const captionInput = document.getElementById('captionInput');
   const tryCaptionBtn = document.getElementById('tryCaptionBtn');
+  const resetPosterBtn = document.getElementById('resetPosterBtn');
   const downloadBtn = document.getElementById('downloadBtn');
+  const shareBtn = document.getElementById('shareBtn');
   const joinBtn = document.getElementById('joinBtn');
 
-  // Modal elements
   const consentBackdrop = document.getElementById('consentBackdrop');
   const closeConsent = document.getElementById('closeConsent');
   const cancelConsent = document.getElementById('cancelConsent');
@@ -52,7 +77,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   captionInput.value = state.caption;
 
-  // Helpers
+  // Photo box geometry inside tilted frame
+  const FRAME_CX = SIZE / 2;
+  const FRAME_CY = 468;
+  const FRAME_W = 460;
+  const FRAME_H = 440;
+  const FRAME_ANGLE = -0.032;
+
   function wrapLines(c, text, maxW) {
     const words = String(text || '').split(/\s+/);
     const lines = [];
@@ -70,289 +101,403 @@ document.addEventListener('DOMContentLoaded', () => {
     return lines;
   }
 
-  function drawCoverPhoto(c, x, y, w, h) {
+  function drawBrushStroke(c, cx, cy, w, h, color, tilt = -0.015) {
     c.save();
+    c.translate(cx, cy);
+    c.rotate(tilt);
+    c.fillStyle = color;
     c.beginPath();
-    c.rect(x, y, w, h);
-    c.clip();
+    c.moveTo(-w / 2 + 12, -h / 2 + 4);
+    c.quadraticCurveTo(0, -h / 2 - 4, w / 2 - 8, -h / 2 + 2);
+    c.quadraticCurveTo(w / 2 + 8, 0, w / 2 - 14, h / 2 - 2);
+    c.quadraticCurveTo(0, h / 2 + 5, -w / 2 + 10, h / 2 - 3);
+    c.quadraticCurveTo(-w / 2 - 8, 0, -w / 2 + 12, -h / 2 + 4);
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
+
+  // 1. Background: Warm ivory / cream paper + subtle natural grain
+  function drawBackground() {
+    ctx.fillStyle = '#faf5e8';
+    ctx.fillRect(0, 0, SIZE, SIZE);
+
+    const grad = ctx.createRadialGradient(SIZE / 2, SIZE / 2, 180, SIZE / 2, SIZE / 2, 740);
+    grad.addColorStop(0, 'rgba(255,255,255,0.45)');
+    grad.addColorStop(1, 'rgba(226,214,186,0.35)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, SIZE, SIZE);
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(16, 59, 44, 0.028)';
+    for (let i = 0; i < 420; i++) {
+      const rx = (i * 173 + 29) % SIZE;
+      const ry = (i * 271 + 47) % SIZE;
+      ctx.fillRect(rx, ry, 2, 2);
+    }
+    ctx.restore();
+
+    // Subtle vintage inner border
+    ctx.strokeStyle = 'rgba(16, 59, 44, 0.14)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 24, SIZE - 48, SIZE - 48);
+  }
+
+  // 2. Top-left Sundarban Trails logo + Top-right handwritten tagline & birds
+  function drawLogo() {
+    ctx.save();
+    // Small mountain/mangrove travel illustration above logo
+    ctx.strokeStyle = '#103b2c';
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(56, 78);
+    ctx.lineTo(74, 54);
+    ctx.lineTo(88, 70);
+    ctx.lineTo(100, 58);
+    ctx.lineTo(116, 78);
+    ctx.stroke();
+
+    ctx.fillStyle = '#e2b73f';
+    ctx.beginPath();
+    ctx.arc(106, 52, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#103b2c';
+    ctx.textAlign = 'left';
+    ctx.font = '800 17px Manrope, sans-serif';
+    ctx.fillText('SUNDARBAN TRAILS', 54, 100);
+    ctx.fillStyle = '#5f7a58';
+    ctx.font = '600 11px Manrope, sans-serif';
+    ctx.fillText('TRAVEL WITH NATURE', 54, 116);
+
+    // Top-right handwritten message + minimal birds
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#103b2c';
+    ctx.font = '700 28px Caveat, cursive';
+    ctx.fillText('Explore Bangladesh With Us', SIZE - 52, 76);
+
+    ctx.strokeStyle = '#43564a';
+    ctx.lineWidth = 2;
+    const drawBird = (bx, by, s) => {
+      ctx.beginPath();
+      ctx.moveTo(bx - 10 * s, by + 3 * s);
+      ctx.quadraticCurveTo(bx - 4 * s, by - 4 * s, bx, by + 2 * s);
+      ctx.quadraticCurveTo(bx + 4 * s, by - 4 * s, bx + 10 * s, by + 3 * s);
+      ctx.stroke();
+    };
+    drawBird(SIZE - 135, 98, 1);
+    drawBird(SIZE - 105, 110, 0.8);
+    drawBird(SIZE - 80, 94, 0.7);
+    ctx.restore();
+  }
+
+  // 3. Main Headline: Large bold brush-style "WANTED!"
+  function drawHeadline() {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#103b2c';
+    ctx.font = '400 108px "Permanent Marker", Manrope, sans-serif';
+    ctx.fillText('WANTED!', SIZE / 2, 168);
+    ctx.restore();
+  }
+
+  // 4. Subheadline: "Tour Cancel Suspect" on mustard-yellow brush-stroke
+  function drawSubheadline() {
+    drawBrushStroke(ctx, SIZE / 2, 212, 390, 48, '#e2b73f', -0.01);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#08291e';
+    ctx.font = '700 34px Caveat, Manrope, cursive';
+    ctx.fillText('Tour Cancel Suspect', SIZE / 2, 223);
+    ctx.restore();
+  }
+
+  // 5. Center Photo Frame: Slightly tilted white frame with soft shadow & clipped photo
+  function drawPhotoFrame() {
+    ctx.save();
+    ctx.translate(FRAME_CX, FRAME_CY);
+    ctx.rotate(FRAME_ANGLE);
+
+    ctx.shadowColor = 'rgba(11, 43, 29, 0.22)';
+    ctx.shadowBlur = 26;
+    ctx.shadowOffsetX = 4;
+    ctx.shadowOffsetY = 12;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-FRAME_W / 2 - 18, -FRAME_H / 2 - 18, FRAME_W + 36, FRAME_H + 54);
+    ctx.shadowColor = 'transparent';
+
+    ctx.strokeStyle = 'rgba(16, 59, 44, 0.14)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-FRAME_W / 2 - 18, -FRAME_H / 2 - 18, FRAME_W + 36, FRAME_H + 54);
+
+    // Clip photo inside frame
+    ctx.beginPath();
+    ctx.rect(-FRAME_W / 2, -FRAME_H / 2, FRAME_W, FRAME_H);
+    ctx.clip();
 
     if (!state.img) {
-      c.fillStyle = '#dce5d9';
-      c.fillRect(x, y, w, h);
-      c.fillStyle = '#43564a';
-      c.textAlign = 'center';
-      c.font = '600 28px "Hind Siliguri", sans-serif';
-      c.fillText('বন্ধুর ছবি আপলোড করুন', x + w / 2, y + h / 2 - 12);
-      c.font = '400 20px "Hind Siliguri", sans-serif';
-      c.fillStyle = '#68776c';
-      c.fillText('(JPG, PNG, WebP · সর্বোচ্চ ৮ MB)', x + w / 2, y + h / 2 + 26);
-      c.restore();
-      return;
+      ctx.fillStyle = '#e6ede2';
+      ctx.fillRect(-FRAME_W / 2, -FRAME_H / 2, FRAME_W, FRAME_H);
+      ctx.fillStyle = '#103b2c';
+      ctx.textAlign = 'center';
+      ctx.font = '600 26px "Hind Siliguri", sans-serif';
+      ctx.fillText('বন্ধুর ছবি আপলোড করুন', 0, -8);
+      ctx.font = '400 18px "Hind Siliguri", sans-serif';
+      ctx.fillStyle = '#5c6b60';
+      ctx.fillText('(JPG, PNG, WebP · সর্বোচ্চ ৮ MB)', 0, 26);
+    } else {
+      const iw = state.img.naturalWidth;
+      const ih = state.img.naturalHeight;
+      const baseScale = Math.max(FRAME_W / iw, FRAME_H / ih);
+      const scale = baseScale * state.zoom;
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const maxShiftX = Math.max(0, (dw - FRAME_W) / 2);
+      const maxShiftY = Math.max(0, (dh - FRAME_H) / 2);
+      const dx = -dw / 2 + (state.panX / 100) * Math.max(maxShiftX, FRAME_W * 0.25);
+      const dy = -dh / 2 + (state.panY / 100) * Math.max(maxShiftY, FRAME_H * 0.25);
+      ctx.drawImage(state.img, dx, dy, dw, dh);
     }
-
-    const iw = state.img.naturalWidth;
-    const ih = state.img.naturalHeight;
-    const baseScale = Math.max(w / iw, h / ih);
-    const scale = baseScale * state.zoom;
-    const dw = iw * scale;
-    const dh = ih * scale;
-    const maxShiftX = Math.max(0, (dw - w) / 2);
-    const maxShiftY = Math.max(0, (dh - h) / 2);
-    const dx = x + (w - dw) / 2 + (state.panX / 100) * Math.max(maxShiftX, w * 0.25);
-    const dy = y + (h - dh) / 2 + (state.panY / 100) * Math.max(maxShiftY, h * 0.25);
-    c.drawImage(state.img, dx, dy, dw, dh);
-    c.restore();
+    ctx.restore();
   }
 
-  function drawPaperSpecks(c, alpha) {
-    c.save();
-    c.fillStyle = `rgba(16, 59, 44, ${alpha})`;
-    for (let i = 0; i < 180; i++) {
-      const rx = (i * 197) % SIZE;
-      const ry = (i * 313) % SIZE;
-      c.fillRect(rx, ry, 2, 2);
+  // 6. CANCELLED Stamp: Upper-right of photo, slightly rotated red rectangular stamp
+  function drawCancelledStamp() {
+    ctx.save();
+    ctx.translate(718, 290);
+    ctx.rotate(0.18);
+
+    ctx.fillStyle = 'rgba(250, 245, 232, 0.85)';
+    ctx.fillRect(-108, -32, 216, 64);
+
+    ctx.strokeStyle = '#b91c1c';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(-108, -32, 216, 64);
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-101, -25, 202, 50);
+
+    ctx.fillStyle = '#b91c1c';
+    ctx.textAlign = 'center';
+    ctx.font = '800 32px Manrope, sans-serif';
+    ctx.fillText('CANCELLED', 0, 11);
+
+    // Subtle distressed stamp specks
+    ctx.fillStyle = 'rgba(250, 245, 232, 0.45)';
+    for (let i = 0; i < 36; i++) {
+      ctx.fillRect(((i * 37) % 190) - 95, ((i * 19) % 44) - 22, 3, 2);
     }
-    c.restore();
+    ctx.restore();
   }
 
-  function drawPoster() {
+  // 7. Left Photo Annotation: Name + curved hand-drawn arrow
+  function drawNameAnnotation() {
+    const nameText = state.name.trim() || 'The Mystery Friend';
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#5f7a58';
+    ctx.font = '700 30px Caveat, cursive';
+    ctx.fillText('Name:', 52, 390);
+
+    ctx.fillStyle = '#103b2c';
+    ctx.font = '700 28px "Hind Siliguri", Caveat, sans-serif';
+    const lines = wrapLines(ctx, nameText, 210);
+    lines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, 52, 428 + i * 34));
+
+    // Curved hand-drawn arrow pointing right toward photo
+    ctx.strokeStyle = '#103b2c';
+    ctx.lineWidth = 2.8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(155, 476);
+    ctx.quadraticCurveTo(215, 504, 268, 472);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(256, 466);
+    ctx.lineTo(270, 471);
+    ctx.lineTo(261, 484);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 8. Right Photo Annotation: Reason + mustard-yellow highlight
+  function drawExcuseAnnotation() {
     const activeExcuse = state.excuse === '__custom__'
       ? (state.customExcuse.trim() || 'কোনো একটা অজুহাত!')
       : state.excuse;
-    const displayName = state.name.trim() || 'গোপন ট্যুর ক্যানসেলার';
-    const caption = state.caption.trim();
 
-    ctx.clearRect(0, 0, SIZE, SIZE);
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#5f7a58';
+    ctx.font = '700 30px Caveat, cursive';
+    ctx.fillText('Reason:', 812, 412);
 
-    if (state.template === 'wanted') {
-      // 1. WANTED — Vintage Paper + Controlled Red
-      ctx.fillStyle = '#efe6d2';
-      ctx.fillRect(0, 0, SIZE, SIZE);
-      drawPaperSpecks(ctx, 0.045);
-
-      ctx.strokeStyle = '#3b2c1a';
-      ctx.lineWidth = 8;
-      ctx.strokeRect(36, 36, SIZE - 72, SIZE - 72);
-      ctx.lineWidth = 2;
-      ctx.strokeRect(50, 50, SIZE - 100, SIZE - 100);
-
-      // Header Banner
-      ctx.fillStyle = '#b91c1c';
-      ctx.fillRect(70, 74, SIZE - 140, 120);
-      ctx.fillStyle = '#fff9f0';
-      ctx.textAlign = 'center';
-      ctx.font = '800 68px Manrope, Georgia, serif';
-      ctx.fillText('WANTED', SIZE / 2, 146);
-      ctx.font = '600 22px "Hind Siliguri", Manrope, sans-serif';
-      ctx.fillStyle = '#fde68a';
-      ctx.fillText('TOUR CANCEL SUSPECT · ট্যুর বাতিলকারী', SIZE / 2, 180);
-
-      // Photo Frame
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(150, 224, SIZE - 300, 440);
-      drawCoverPhoto(ctx, 164, 238, SIZE - 328, 412);
-      ctx.strokeStyle = '#3b2c1a';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(150, 224, SIZE - 300, 440);
-
-      // Stamp
-      ctx.save();
-      ctx.translate(825, 290);
-      ctx.rotate(-0.22);
-      ctx.strokeStyle = 'rgba(185, 28, 28, 0.85)';
-      ctx.lineWidth = 5;
-      ctx.strokeRect(-115, -36, 230, 72);
-      ctx.fillStyle = 'rgba(185, 28, 28, 0.9)';
-      ctx.font = '800 26px Manrope, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('CANCELLED', 0, 9);
-      ctx.restore();
-
-      // Name & Excuse
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#1b2b22';
-      ctx.font = '700 42px "Hind Siliguri", sans-serif';
-      ctx.fillText(displayName, SIZE / 2, 724);
-
-      ctx.fillStyle = '#b91c1c';
-      ctx.font = '700 32px "Hind Siliguri", sans-serif';
-      const exLines = wrapLines(ctx, `অজুহাত: "${activeExcuse}"`, SIZE - 160);
-      exLines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, SIZE / 2, 778 + i * 42));
-
-      ctx.fillStyle = '#4a3d2d';
-      ctx.font = '500 24px "Hind Siliguri", sans-serif';
-      const capLines = wrapLines(ctx, caption, SIZE - 180);
-      capLines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, SIZE / 2, 875 + i * 34));
-
-      // Footer Brand
-      ctx.fillStyle = '#3b2c1a';
-      ctx.font = '700 18px Manrope, "Hind Siliguri", sans-serif';
-      ctx.fillText('SUNDARBAN TRAILS · TOUR CANCEL DEPARTMENT', SIZE / 2, 1004);
-
-    } else if (state.template === 'excuse_master') {
-      // 2. EXCUSE MASTER — Forest Green & Mustard Gold Certificate
+    ctx.font = '700 24px "Hind Siliguri", sans-serif';
+    const lines = wrapLines(ctx, activeExcuse, 224).slice(0, 3);
+    lines.forEach((ln, i) => {
+      const ly = 452 + i * 38;
+      const lw = Math.min(230, ctx.measureText(ln).width + 24);
+      drawBrushStroke(ctx, 812 + lw / 2 - 8, ly - 8, lw, 30, '#e2b73f', 0.01);
       ctx.fillStyle = '#08291e';
-      ctx.fillRect(0, 0, SIZE, SIZE);
-      ctx.strokeStyle = '#e2b73f';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(40, 40, SIZE - 80, SIZE - 80);
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(56, 56, SIZE - 112, SIZE - 112);
+      ctx.fillText(ln, 812, ly);
+    });
 
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#e2b73f';
-      ctx.font = '700 22px Manrope, sans-serif';
-      ctx.fillText('OFFICIAL CERTIFICATE OF', SIZE / 2, 114);
-      ctx.font = '800 54px Manrope, sans-serif';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText('EXCUSE MASTER', SIZE / 2, 174);
-      ctx.font = '500 22px "Hind Siliguri", sans-serif';
-      ctx.fillStyle = '#d9ef83';
-      ctx.fillText('পেশাদার অজুহাত বিশেষজ্ঞ সম্মাননা', SIZE / 2, 212);
+    // Small curved arrow pointing left toward photo
+    ctx.strokeStyle = '#103b2c';
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(824, 386);
+    ctx.quadraticCurveTo(796, 368, 768, 384);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(778, 374);
+    ctx.lineTo(766, 385);
+    ctx.lineTo(781, 390);
+    ctx.stroke();
+    ctx.restore();
+  }
 
-      // Circular-styled portrait frame
-      ctx.fillStyle = '#e2b73f';
-      ctx.fillRect(240, 244, 600, 420);
-      drawCoverPhoto(ctx, 250, 254, 580, 400);
+  // 9. Lower Main Caption: Warm cream torn-paper strip + 2-line Bengali caption
+  function drawFunnyCaption() {
+    ctx.save();
+    ctx.shadowColor = 'rgba(11, 43, 29, 0.14)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    ctx.fillStyle = '#f3ebda';
 
-      // Gold Ribbon
-      ctx.fillStyle = '#e2b73f';
-      ctx.fillRect(140, 690, SIZE - 280, 62);
-      ctx.fillStyle = '#08291e';
-      ctx.font = '700 32px "Hind Siliguri", sans-serif';
-      ctx.fillText(displayName, SIZE / 2, 732);
-
-      ctx.fillStyle = '#d9ef83';
-      ctx.font = '700 30px "Hind Siliguri", sans-serif';
-      const exLines = wrapLines(ctx, `"${activeExcuse}"`, SIZE - 180);
-      exLines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, SIZE / 2, 810 + i * 40));
-
-      ctx.fillStyle = '#dce8d8';
-      ctx.font = '400 23px "Hind Siliguri", sans-serif';
-      const capLines = wrapLines(ctx, caption, SIZE - 180);
-      capLines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, SIZE / 2, 902 + i * 32));
-
-      ctx.fillStyle = '#9db3a0';
-      ctx.font = '600 18px Manrope, sans-serif';
-      ctx.fillText('SUNDARBAN TRAILS · TOUR CANCEL DEPARTMENT', SIZE / 2, 1004);
-
-    } else if (state.template === 'breaking_news') {
-      // 3. BREAKING NEWS — Red Broadcast + Warm Cream
-      ctx.fillStyle = '#faf7f0';
-      ctx.fillRect(0, 0, SIZE, SIZE);
-
-      // Top News Bar
-      ctx.fillStyle = '#b91c1c';
-      ctx.fillRect(0, 0, SIZE, 128);
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'left';
-      ctx.font = '800 50px Manrope, sans-serif';
-      ctx.fillText('BREAKING NEWS', 56, 76);
-      ctx.fillStyle = '#fde68a';
-      ctx.font = '700 22px "Hind Siliguri", sans-serif';
-      ctx.fillText('ট্যুর বাতিল সংক্রান্ত জরুরি বুলেটিন', 56, 108);
-
-      // LIVE pill
-      ctx.fillStyle = '#09291e';
-      ctx.fillRect(SIZE - 220, 36, 164, 52);
-      ctx.fillStyle = '#d9ef83';
-      ctx.textAlign = 'center';
-      ctx.font = '700 22px Manrope, sans-serif';
-      ctx.fillText('● LIVE', SIZE - 138, 70);
-
-      // Photo
-      drawCoverPhoto(ctx, 56, 156, SIZE - 112, 520);
-      ctx.strokeStyle = '#1b2b22';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(56, 156, SIZE - 112, 520);
-
-      // Lower Third
-      ctx.fillStyle = '#103b2c';
-      ctx.fillRect(56, 650, 360, 52);
-      ctx.fillStyle = '#d9ef83';
-      ctx.textAlign = 'left';
-      ctx.font = '700 24px "Hind Siliguri", sans-serif';
-      ctx.fillText(displayName, 76, 685);
-
-      ctx.fillStyle = '#b91c1c';
-      ctx.fillRect(56, 718, SIZE - 112, 130);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 36px "Hind Siliguri", sans-serif';
-      const exLines = wrapLines(ctx, `ব্রেকিং: "${activeExcuse}"`, SIZE - 160);
-      exLines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, 80, 774 + i * 46));
-
-      ctx.fillStyle = '#1b2b22';
-      ctx.font = '500 25px "Hind Siliguri", sans-serif';
-      const capLines = wrapLines(ctx, caption, SIZE - 120);
-      capLines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, 56, 902 + i * 36));
-
-      // Ticker
-      ctx.fillStyle = '#08291e';
-      ctx.fillRect(0, SIZE - 64, SIZE, 64);
-      ctx.fillStyle = '#d9ef83';
-      ctx.font = '700 19px Manrope, "Hind Siliguri", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('SUNDARBAN TRAILS · TOUR CANCEL DEPARTMENT · ব্রেকিং আপডেট', SIZE / 2, SIZE - 25);
-
-    } else {
-      // 4. TRAVEL CHAOS — Editorial Cream + Mustard + Polaroid + Route
-      ctx.fillStyle = '#f5f5ee';
-      ctx.fillRect(0, 0, SIZE, SIZE);
-      drawPaperSpecks(ctx, 0.03);
-
-      // Dashed travel route ornament
-      ctx.save();
-      ctx.setLineDash([10, 10]);
-      ctx.strokeStyle = '#9baa98';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(80, 140);
-      ctx.quadraticCurveTo(540, 40, 980, 160);
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#103b2c';
-      ctx.font = '800 44px Manrope, sans-serif';
-      ctx.fillText('TRAVEL CHAOS', 64, 108);
-      ctx.fillStyle = '#5f7a58';
-      ctx.font = '600 22px "Hind Siliguri", Manrope, sans-serif';
-      ctx.fillText('এক বন্ধুর কারণে পুরো ট্যুর শেষ · One Friend, No Tour', 64, 144);
-
-      // Polaroid card
-      ctx.save();
-      ctx.translate(SIZE / 2, 430);
-      ctx.rotate(-0.025);
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(11, 43, 29, 0.16)';
-      ctx.shadowBlur = 28;
-      ctx.fillRect(-340, -250, 680, 500);
-      ctx.shadowBlur = 0;
-      drawCoverPhoto(ctx, -316, -226, 632, 412);
-      ctx.fillStyle = '#103b2c';
-      ctx.textAlign = 'center';
-      ctx.font = '700 28px "Hind Siliguri", sans-serif';
-      ctx.fillText(displayName, 0, 228);
-      ctx.restore();
-
-      // Mustard excuse pill
-      ctx.fillStyle = '#e2b73f';
-      ctx.fillRect(80, 725, SIZE - 160, 104);
-      ctx.fillStyle = '#08291e';
-      ctx.textAlign = 'center';
-      ctx.font = '700 34px "Hind Siliguri", sans-serif';
-      const exLines = wrapLines(ctx, activeExcuse, SIZE - 200);
-      exLines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, SIZE / 2, 774 + i * 40));
-
-      ctx.fillStyle = '#35463b';
-      ctx.font = '500 24px "Hind Siliguri", sans-serif';
-      const capLines = wrapLines(ctx, caption, SIZE - 160);
-      capLines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, SIZE / 2, 885 + i * 35));
-
-      ctx.fillStyle = '#103b2c';
-      ctx.font = '700 18px Manrope, sans-serif';
-      ctx.fillText('SUNDARBAN TRAILS · TOUR CANCEL DEPARTMENT', SIZE / 2, 1012);
+    const topY = 724;
+    const botY = 892;
+    ctx.beginPath();
+    ctx.moveTo(46, topY);
+    for (let x = 70; x <= SIZE - 46; x += 28) {
+      ctx.lineTo(x, topY + ((x * 13) % 7) - 3);
     }
+    ctx.lineTo(SIZE - 46, botY);
+    for (let x = SIZE - 70; x >= 46; x -= 28) {
+      ctx.lineTo(x, botY + ((x * 17) % 7) - 3);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+
+    ctx.strokeStyle = 'rgba(16, 59, 44, 0.12)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Render 2-line Bengali caption (line 1 forest green, line 2 deep red)
+    const rawLines = state.caption.trim().split('\n').filter(Boolean);
+    let line1 = rawLines[0] || '';
+    let line2 = rawLines.slice(1).join(' ');
+    ctx.font = '700 40px "Hind Siliguri", sans-serif';
+    ctx.textAlign = 'center';
+
+    if (!line2) {
+      const wrapped = wrapLines(ctx, line1, SIZE - 160);
+      line1 = wrapped[0] || '';
+      line2 = wrapped.slice(1).join(' ');
+    }
+
+    if (line2) {
+      ctx.fillStyle = '#103b2c';
+      ctx.fillText(line1, SIZE / 2, 796);
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillText(line2, SIZE / 2, 852);
+    } else {
+      ctx.fillStyle = '#103b2c';
+      ctx.fillText(line1, SIZE / 2, 822);
+    }
+    ctx.restore();
+  }
+
+  // 10. Nature Illustrations: Muted green mangrove silhouettes + small boat & water reflection
+  function drawNatureIllustrations() {
+    ctx.save();
+    ctx.fillStyle = 'rgba(72, 108, 78, 0.28)';
+
+    // Left mangrove silhouette
+    const drawTree = (tx, ty, s) => {
+      ctx.beginPath();
+      ctx.moveTo(tx - 4 * s, ty);
+      ctx.lineTo(tx - 2 * s, ty - 45 * s);
+      ctx.lineTo(tx + 2 * s, ty - 45 * s);
+      ctx.lineTo(tx + 4 * s, ty);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(tx, ty - 55 * s, 22 * s, 0, Math.PI * 2);
+      ctx.arc(tx - 16 * s, ty - 44 * s, 16 * s, 0, Math.PI * 2);
+      ctx.arc(tx + 16 * s, ty - 44 * s, 16 * s, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    drawTree(84, 1052, 1.15);
+    drawTree(136, 1054, 0.85);
+    drawTree(SIZE - 86, 1052, 1.05);
+
+    // Traditional boat & water reflection on lower left
+    ctx.fillStyle = 'rgba(16, 59, 44, 0.42)';
+    ctx.beginPath();
+    ctx.moveTo(175, 1018);
+    ctx.quadraticCurveTo(222, 1034, 272, 1016);
+    ctx.lineTo(256, 1028);
+    ctx.quadraticCurveTo(222, 1038, 188, 1028);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(95, 122, 88, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(164, 1038);
+    ctx.lineTo(282, 1038);
+    ctx.moveTo(182, 1046);
+    ctx.lineTo(264, 1046);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 11. Footer Branding: Dark forest-green brush banner + Bottom-right handwritten quote & heart
+  function drawFooterBranding() {
+    drawBrushStroke(ctx, SIZE / 2, 974, 490, 92, '#0c3325', 0.008);
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 25px Manrope, sans-serif';
+    ctx.fillText('TOUR CANCEL DEPARTMENT', SIZE / 2, 968);
+    ctx.fillStyle = '#d9ef83';
+    ctx.font = '700 24px Caveat, cursive';
+    ctx.fillText('— Sundarban Trails —', SIZE / 2, 1002);
+
+    // Bottom-right handwritten message + small heart
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#103b2c';
+    ctx.font = '700 22px Caveat, cursive';
+    ctx.fillText('Because Friends Cancel...', SIZE - 52, 964);
+    ctx.fillText('But Memories Stay!', SIZE - 76, 990);
+
+    // Small hand-drawn heart
+    ctx.fillStyle = '#b91c1c';
+    const hx = SIZE - 58;
+    const hy = 984;
+    ctx.beginPath();
+    ctx.moveTo(hx, hy + 6);
+    ctx.bezierCurveTo(hx - 10, hy - 2, hx - 8, hy - 12, hx, hy - 5);
+    ctx.bezierCurveTo(hx + 8, hy - 12, hx + 10, hy - 2, hx, hy + 6);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderPoster() {
+    drawBackground();
+    drawNatureIllustrations();
+    drawLogo();
+    drawHeadline();
+    drawSubheadline();
+    drawPhotoFrame();
+    drawCancelledStamp();
+    drawNameAnnotation();
+    drawExcuseAnnotation();
+    drawFunnyCaption();
+    drawFooterBranding();
   }
 
   function handleFile(file) {
@@ -378,14 +523,13 @@ document.addEventListener('DOMContentLoaded', () => {
         zoomRange.value = 1;
         panXRange.value = 0;
         panYRange.value = 0;
-        drawPoster();
+        renderPoster();
       };
       im.src = ev.target.result;
     };
     reader.readAsDataURL(file);
   }
 
-  // Drag & drop + picker
   dropZone.addEventListener('click', () => photoInput.click());
   photoInput.addEventListener('change', e => handleFile(e.target.files[0]));
   dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag'); });
@@ -396,7 +540,6 @@ document.addEventListener('DOMContentLoaded', () => {
     handleFile(e.dataTransfer.files[0]);
   });
 
-  // Drag directly on canvas to reposition photo
   let dragging = false, lastX = 0, lastY = 0;
   canvas.addEventListener('pointerdown', e => {
     if (!state.img) return;
@@ -415,61 +558,107 @@ document.addEventListener('DOMContentLoaded', () => {
     state.panY = Math.max(-100, Math.min(100, state.panY + dy * 0.45));
     panXRange.value = Math.round(state.panX);
     panYRange.value = Math.round(state.panY);
-    drawPoster();
+    renderPoster();
   });
   canvas.addEventListener('pointerup', () => { dragging = false; });
 
-  zoomRange.addEventListener('input', () => { state.zoom = Number(zoomRange.value); drawPoster(); });
-  panXRange.addEventListener('input', () => { state.panX = Number(panXRange.value); drawPoster(); });
-  panYRange.addEventListener('input', () => { state.panY = Number(panYRange.value); drawPoster(); });
-  friendName.addEventListener('input', () => { state.name = friendName.value; drawPoster(); });
+  zoomRange.addEventListener('input', () => { state.zoom = Number(zoomRange.value); renderPoster(); });
+  panXRange.addEventListener('input', () => { state.panX = Number(panXRange.value); renderPoster(); });
+  panYRange.addEventListener('input', () => { state.panY = Number(panYRange.value); renderPoster(); });
+  friendName.addEventListener('input', () => { state.name = friendName.value; renderPoster(); });
 
-  // Excuse chips
   document.querySelectorAll('#excuseChips .tcd-chip').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('#excuseChips .tcd-chip').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.excuse = btn.dataset.excuse;
       customWrap.hidden = state.excuse !== '__custom__';
-      drawPoster();
+      const bank = CAPTION_BANK[state.excuse] || CAPTION_BANK.__custom__;
+      state.captionIndex = 0;
+      state.caption = bank[0];
+      captionInput.value = state.caption;
+      renderPoster();
     });
   });
+
   customInput.addEventListener('input', () => {
     state.customExcuse = customInput.value.slice(0, 100);
     customCount.textContent = `${state.customExcuse.length}/100`;
-    drawPoster();
+    renderPoster();
   });
 
-  // Template buttons
-  document.querySelectorAll('#templateGrid .tcd-tpl').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#templateGrid .tcd-tpl').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.template = btn.dataset.tpl;
-      drawPoster();
-    });
+  captionInput.addEventListener('input', () => {
+    state.caption = captionInput.value;
+    renderPoster();
   });
 
-  // Caption
-  captionInput.addEventListener('input', () => { state.caption = captionInput.value; drawPoster(); });
   tryCaptionBtn.addEventListener('click', () => {
-    const idx = (CAPTIONS.indexOf(state.caption) + 1) % CAPTIONS.length;
-    state.caption = CAPTIONS[idx];
+    const bank = CAPTION_BANK[state.excuse] || CAPTION_BANK.__custom__;
+    state.captionIndex = (state.captionIndex + 1) % bank.length;
+    state.caption = bank[state.captionIndex];
     captionInput.value = state.caption;
-    drawPoster();
+    renderPoster();
   });
 
-  // Download 1080x1080 PNG
-  downloadBtn.addEventListener('click', () => {
-    drawPoster();
+  resetPosterBtn.addEventListener('click', () => {
+    state.img = null;
+    state.zoom = 1;
+    state.panX = 0;
+    state.panY = 0;
+    state.name = '';
+    state.excuse = 'টাকা নাই ভাই!';
+    state.customExcuse = '';
+    state.captionIndex = 0;
+    state.caption = CAPTION_BANK['টাকা নাই ভাই!'][0];
+    photoInput.value = '';
+    fileErr.textContent = '';
+    zoomRange.value = 1;
+    panXRange.value = 0;
+    panYRange.value = 0;
+    friendName.value = '';
+    customInput.value = '';
+    customCount.textContent = '0/100';
+    customWrap.hidden = true;
+    captionInput.value = state.caption;
+    document.querySelectorAll('#excuseChips .tcd-chip').forEach((b, i) => b.classList.toggle('active', i === 0));
+    renderPoster();
+  });
+
+  async function downloadPoster() {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    renderPoster();
     const a = document.createElement('a');
-    a.download = `tour-cancel-${Date.now()}.png`;
+    a.download = 'sundarban-trails-tour-cancel-poster.png';
     a.href = canvas.toDataURL('image/png');
     a.click();
+  }
+
+  downloadBtn.addEventListener('click', downloadPoster);
+
+  shareBtn.addEventListener('click', async () => {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    renderPoster();
+    if (navigator.share) {
+      try {
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        const file = new File([blob], 'sundarban-trails-tour-cancel-poster.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: 'Sundarban Trails — Tour Cancel Poster',
+            text: 'Your Friend. Their Excuse. Our Poster!',
+            files: [file]
+          });
+          return;
+        }
+        await navigator.share({ title: 'Tour Cancel Keno? | Sundarban Trails', url: location.href });
+        return;
+      } catch (_) {}
+    }
+    downloadPoster();
   });
 
   // Consent Modal
-  const openModal = () => {
+  joinBtn.addEventListener('click', () => {
     if (!state.img) {
       fileErr.textContent = 'পাবলিশ করার আগে অনুগ্রহ করে একটি ছবি আপলোড করুন।';
       dropZone.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -478,31 +667,27 @@ document.addEventListener('DOMContentLoaded', () => {
     publicNameInput.value = state.name.trim();
     consentStatus.textContent = '';
     consentBackdrop.hidden = false;
-  };
+  });
   const closeModal = () => { consentBackdrop.hidden = true; };
-
-  joinBtn.addEventListener('click', openModal);
   closeConsent.addEventListener('click', closeModal);
   cancelConsent.addEventListener('click', closeModal);
 
   consentForm.addEventListener('submit', async e => {
     e.preventDefault();
-    const c1 = document.getElementById('c1').checked;
-    const c2 = document.getElementById('c2').checked;
-    const c3 = document.getElementById('c3').checked;
-    if (!c1 || !c2 || !c3) {
+    if (!document.getElementById('c1').checked || !document.getElementById('c2').checked || !document.getElementById('c3').checked) {
       consentStatus.textContent = 'অনুগ্রহ করে তিনটি সম্মতি বক্সেই টিক দিন।';
       return;
     }
     consentStatus.textContent = 'জমা হচ্ছে...';
-    drawPoster();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    renderPoster();
     const posterDataUrl = canvas.toDataURL('image/png');
     const payload = {
       display_name: publicNameInput.value.trim(),
       excuse: state.excuse === '__custom__' ? 'Custom' : state.excuse,
       custom_excuse: state.excuse === '__custom__' ? state.customExcuse.trim() : '',
       funny_caption: state.caption.trim(),
-      template: state.template,
+      template: 'wanted',
       posterDataUrl,
       consent_given: true,
       subject_permission: true
@@ -520,22 +705,11 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
     } catch (_) {}
-
-    // Local demo fallback (never falsely claimed as cross-user public)
-    try {
-      const arr = JSON.parse(localStorage.getItem('st-tcd-pending') || '[]');
-      const code = `TCD-DEMO-${String(arr.length + 1).padStart(3, '0')}`;
-      arr.unshift({ ...payload, department_code: code, status: 'pending', created_at: new Date().toISOString().slice(0, 19).replace('T', ' ') });
-      localStorage.setItem('st-tcd-pending', JSON.stringify(arr));
-      consentStatus.textContent = `লোকাল ডেমো মোডে সংরক্ষিত হয়েছে (${code})। সবার জন্য পাবলিক ফিডে দেখাতে ব্যাকএন্ড সার্ভার চালু থাকতে হবে।`;
-      consentForm.reset();
-    } catch (_) {
-      consentStatus.textContent = 'জমা দেওয়া সম্ভব হয়নি—ডাউনলোড করে সংরক্ষণ করুন।';
-    }
+    consentStatus.textContent = 'সার্ভার সংযোগ পাওয়া যায়নি—আপনার পোস্টারটি ডাউনলোড করে সংরক্ষণ করুন।';
   });
 
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(drawPoster);
+    document.fonts.ready.then(renderPoster);
   }
-  drawPoster();
+  renderPoster();
 });
