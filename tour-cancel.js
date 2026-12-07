@@ -672,16 +672,37 @@ document.addEventListener('DOMContentLoaded', () => {
   closeConsent.addEventListener('click', closeModal);
   cancelConsent.addEventListener('click', closeModal);
 
+  function optimizePosterForUpload() {
+    const formats = [
+      ['image/webp', 0.86],
+      ['image/webp', 0.72],
+      ['image/jpeg', 0.85],
+      ['image/jpeg', 0.72],
+      ['image/jpeg', 0.58]
+    ];
+    let best = canvas.toDataURL('image/jpeg', 0.82);
+    for (const [mime, q] of formats) {
+      const out = canvas.toDataURL(mime, q);
+      if (!out.startsWith(`data:${mime};base64,`)) continue;
+      const bytes = Math.round((out.length - out.indexOf(',') - 1) * 0.75);
+      best = out;
+      if (bytes >= 50 * 1024 && bytes <= 950 * 1024) return { dataUrl: out, bytes };
+    }
+    const bytes = Math.round((best.length - best.indexOf(',') - 1) * 0.75);
+    return { dataUrl: best, bytes };
+  }
+
   consentForm.addEventListener('submit', async e => {
     e.preventDefault();
     if (!document.getElementById('c1').checked || !document.getElementById('c2').checked || !document.getElementById('c3').checked) {
       consentStatus.textContent = 'অনুগ্রহ করে তিনটি সম্মতি বক্সেই টিক দিন।';
       return;
     }
-    consentStatus.textContent = 'জমা হচ্ছে...';
+    consentStatus.textContent = 'অপ্টিমাইজ ও জমা হচ্ছে...';
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     renderPoster();
-    const posterDataUrl = canvas.toDataURL('image/png');
+    const { dataUrl: posterDataUrl, bytes } = optimizePosterForUpload();
+    const kb = Math.round(bytes / 1024);
     const payload = {
       display_name: publicNameInput.value.trim(),
       excuse: state.excuse === '__custom__' ? 'Custom' : state.excuse,
@@ -700,7 +721,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       if (res.ok) {
         const d = await res.json();
-        consentStatus.innerHTML = `সফলভাবে প্রকাশিত হয়েছে (<strong>${d.department_code}</strong>)! <a href="tour-cancel-department.html?id=${encodeURIComponent(d.department_code)}" style="text-decoration:underline;font-weight:700">এখনই দেখুন ↗</a>`;
+        consentStatus.innerHTML = `সফলভাবে প্রকাশিত হয়েছে (<strong>${d.department_code}</strong> · ${kb} KB)! <a href="tour-cancel-department.html?id=${encodeURIComponent(d.department_code)}" style="text-decoration:underline;font-weight:700">এখনই দেখুন ↗</a>`;
         consentForm.reset();
         return;
       }

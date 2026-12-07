@@ -22,10 +22,12 @@ module.exports = async (req, res) => {
       return;
     }
     const raw = rows[0].poster_data_url;
-    const b64 = raw.includes(',') ? raw.split(',', 2)[1] : raw;
+    const m = raw.match(/^data:(image\/(?:png|webp|jpeg));base64,(.*)$/);
+    const mime = m ? m[1] : 'image/png';
+    const b64 = m ? m[2] : (raw.includes(',') ? raw.split(',', 2)[1] : raw);
     const buf = Buffer.from(b64, 'base64');
     res.statusCode = 200;
-    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Content-Type', mime);
     res.setHeader('Content-Length', String(buf.length));
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     res.end(buf);

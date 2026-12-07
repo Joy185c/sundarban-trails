@@ -230,13 +230,14 @@ class AppHandler(http.server.SimpleHTTPRequestHandler):
             if not (body.get('consent_given') is True and body.get('subject_permission') is True):
                 return self.send_json(400, {'ok': False, 'error': 'Explicit consent and permission required'})
             poster_b64 = str(body.get('posterDataUrl', '')).strip()
-            if not poster_b64.startswith('data:image/png;base64,'):
-                return self.send_json(400, {'ok': False, 'error': 'Valid PNG poster required'})
+            if not (poster_b64.startswith('data:image/png;base64,') or poster_b64.startswith('data:image/webp;base64,') or poster_b64.startswith('data:image/jpeg;base64,')):
+                return self.send_json(400, {'ok': False, 'error': 'Valid PNG, WebP or JPEG poster required'})
+            ext = '.webp' if 'image/webp' in poster_b64[:30] else ('.jpg' if 'image/jpeg' in poster_b64[:30] else '.png')
             raw_b64 = poster_b64.split(',', 1)[1]
             try:
                 img_bytes = base64.b64decode(raw_b64)
             except Exception:
-                return self.send_json(400, {'ok': False, 'error': 'Invalid PNG encoding'})
+                return self.send_json(400, {'ok': False, 'error': 'Invalid image encoding'})
             if len(img_bytes) > 10 * 1024 * 1024:
                 return self.send_json(400, {'ok': False, 'error': 'Poster too large'})
             os.makedirs(TCD_DIR, exist_ok=True)
@@ -245,7 +246,7 @@ class AppHandler(http.server.SimpleHTTPRequestHandler):
                 posts = data.setdefault('tcd_posts', [])
                 next_num = len(posts) + 1
                 dept_code = f'TCD-{next_num:05d}'
-                fname = f'{dept_code}.png'
+                fname = f'{dept_code}{ext}'
                 with open(os.path.join(TCD_DIR, fname), 'wb') as pf:
                     pf.write(img_bytes)
                 entry = {

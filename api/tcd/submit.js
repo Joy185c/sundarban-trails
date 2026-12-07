@@ -8,8 +8,8 @@ module.exports = async (req, res) => {
       return sendJson(res, 400, { ok: false, error: 'Explicit consent and permission required' });
     }
     const poster = String(b.posterDataUrl || '').trim();
-    if (!poster.startsWith('data:image/png;base64,')) {
-      return sendJson(res, 400, { ok: false, error: 'Valid PNG poster required' });
+    if (!/^data:image\/(png|webp|jpeg);base64,/.test(poster)) {
+      return sendJson(res, 400, { ok: false, error: 'Valid PNG, WebP or JPEG poster required' });
     }
     const sql = getSql();
     const seqRows = await sql`SELECT nextval('tcd_code_seq') AS n`;
