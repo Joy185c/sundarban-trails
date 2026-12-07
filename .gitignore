@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 data/
 uploads/
+.env
+.env.*
+node_modules/
+
