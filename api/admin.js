@@ -52,8 +52,16 @@ module.exports = async (req, res) => {
 
     if (action === 'tcd' && req.method === 'POST') {
       const { target, id, status } = b;
-      if (target === 'post' && ['pending', 'approved', 'rejected', 'removed'].includes(status)) {
+      if (target === 'post' && status === 'deleted') {
+        const rows = await sql`SELECT department_code FROM tour_cancel_posts WHERE id = ${id} LIMIT 1`;
+        if (rows.length) {
+          await sql`DELETE FROM tour_cancel_comments WHERE department_code = ${rows[0].department_code}`;
+        }
+        await sql`DELETE FROM tour_cancel_posts WHERE id = ${id}`;
+      } else if (target === 'post' && ['pending', 'approved', 'rejected', 'removed'].includes(status)) {
         await sql`UPDATE tour_cancel_posts SET status = ${status} WHERE id = ${id}`;
+      } else if (target === 'report' && status === 'deleted') {
+        await sql`DELETE FROM tour_cancel_reports WHERE id = ${id}`;
       } else if (target === 'report' && ['open', 'resolved', 'dismissed'].includes(status)) {
         await sql`UPDATE tour_cancel_reports SET status = ${status} WHERE id = ${id}`;
       }

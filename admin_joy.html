@@ -374,8 +374,8 @@
               <p style="margin:0 0 12px;font-size:13px"><strong>অজুহাত:</strong> ${esc(ex)}</p>
               <div class="action-group">
                 <button class="btn btn-dark" type="button" onclick="modTcd('post','${esc(p.id)}','approved')">Approve</button>
-                <button class="btn btn-outline" type="button" onclick="modTcd('post','${esc(p.id)}','rejected')">Reject</button>
-                <button class="btn btn-danger" type="button" onclick="modTcd('post','${esc(p.id)}','removed')">Remove</button>
+                <button class="btn btn-outline" type="button" onclick="modTcd('post','${esc(p.id)}','removed')">Hide</button>
+                <button class="btn btn-danger" type="button" onclick="modTcd('post','${esc(p.id)}','deleted')">Delete Post</button>
               </div>
             </div>
           </article>
@@ -395,19 +395,28 @@
           <div class="action-group">
             <button class="btn btn-dark" type="button" onclick="modTcd('report','${esc(r.id)}','resolved')">Mark Resolved</button>
             <button class="btn btn-outline" type="button" onclick="modTcd('report','${esc(r.id)}','dismissed')">Dismiss</button>
+            <button class="btn btn-danger" type="button" onclick="modTcd('report','${esc(r.id)}','deleted')">Delete</button>
           </div>
         </article>
       `).join('') : '<div class="empty">কোনো রিপোর্ট বা ডিলিট রিকোয়েস্ট নেই।</div>';
     }
 
     async function modTcd(target, id, status) {
-      await fetch('/api/admin/tcd', {
+      if (status === 'deleted' && !confirm('আপনি কি নিশ্চিতভাবে এটি স্থায়ীভাবে ডিলিট করতে চান?')) return;
+      const r = await fetch('/api/admin/tcd', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': getPass() },
         body: JSON.stringify({ target, id, status })
       });
-      if (target === 'post') state.tcd_posts.forEach(p => { if (p.id === id) p.status = status; });
-      if (target === 'report') state.tcd_reports.forEach(r => { if (r.id === id) r.status = status; });
+      if (!r.ok) return;
+      if (target === 'post') {
+        if (status === 'deleted') state.tcd_posts = state.tcd_posts.filter(p => p.id !== id);
+        else state.tcd_posts.forEach(p => { if (p.id === id) p.status = status; });
+      }
+      if (target === 'report') {
+        if (status === 'deleted') state.tcd_reports = state.tcd_reports.filter(r => r.id !== id);
+        else state.tcd_reports.forEach(r => { if (r.id === id) r.status = status; });
+      }
       render();
     }
 

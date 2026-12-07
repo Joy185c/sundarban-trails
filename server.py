@@ -316,10 +316,17 @@ class AppHandler(http.server.SimpleHTTPRequestHandler):
             status = str(body.get('status', '')).strip()
             with LOCK:
                 data = load_data()
-                if target == 'post' and status in ('pending', 'approved', 'rejected', 'removed'):
+                if target == 'post' and status == 'deleted':
+                    code_to_del = next((p.get('department_code') for p in data.get('tcd_posts', []) if p.get('id') == item_id), None)
+                    data['tcd_posts'] = [p for p in data.get('tcd_posts', []) if p.get('id') != item_id]
+                    if code_to_del:
+                        data['tcd_comments'] = [c for c in data.get('tcd_comments', []) if c.get('department_code') != code_to_del]
+                elif target == 'post' and status in ('pending', 'approved', 'rejected', 'removed'):
                     for p in data.get('tcd_posts', []):
                         if p.get('id') == item_id:
                             p['status'] = status
+                elif target == 'report' and status == 'deleted':
+                    data['tcd_reports'] = [r for r in data.get('tcd_reports', []) if r.get('id') != item_id]
                 elif target == 'report' and status in ('open', 'resolved', 'dismissed'):
                     for r in data.get('tcd_reports', []):
                         if r.get('id') == item_id:
