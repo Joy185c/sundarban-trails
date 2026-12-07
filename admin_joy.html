@@ -139,6 +139,7 @@
           <button class="tab active" data-tab="bookings" type="button">বুকিংসমূহ (<span id="tabBCount">0</span>)</button>
           <button class="tab" data-tab="messages" type="button">মেসেজসমূহ (<span id="tabMCount">0</span>)</button>
           <button class="tab" data-tab="shorts" type="button">সফল ট্যুর Shorts (<span id="tabSCount">0</span>)</button>
+          <button class="tab" data-tab="tcd" type="button">TCD মডারেশন (<span id="tabTCount">0</span>)</button>
         </div>
         <input id="searchInput" class="search" type="search" placeholder="নাম, ইমেইল, ফোন বা গন্তব্য খুঁজুন...">
       </div>
@@ -169,6 +170,12 @@
         </form>
         <div id="adminShortsGrid" class="admin-shorts-grid"></div>
       </section>
+      <section id="tcdSection" hidden>
+        <h2 style="margin:0 0 12px;font-size:18px;color:#103b2c">পোস্টার সাবমিশন (Pending / Approved / Rejected)</h2>
+        <div id="tcdPostsAdmin" class="list" style="margin-bottom:32px"></div>
+        <h2 style="margin:0 0 12px;font-size:18px;color:#103b2c">রিপোর্ট ও ডিলিট রিকোয়েস্ট</h2>
+        <div id="tcdReportsAdmin" class="list"></div>
+      </section>
     </main>
   </div>
 
@@ -176,7 +183,7 @@
     const PASS_KEY = 'st-admin-pass';
     const FALLBACK_PASS = '192848@joy';
     let currentTab = 'bookings';
-    let state = { bookings: [], messages: [], shorts: [] };
+    let state = { bookings: [], messages: [], shorts: [], tcd_posts: [], tcd_reports: [] };
 
     const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const ytId = u => {
@@ -200,6 +207,8 @@
           state.bookings = data.bookings || [];
           state.messages = data.messages || [];
           state.shorts = data.shorts || [];
+          state.tcd_posts = data.tcd_posts || [];
+          state.tcd_reports = data.tcd_reports || [];
           ok = true;
         } else if (res.status === 404 && pass === FALLBACK_PASS) {
           state.bookings = JSON.parse(localStorage.getItem('st-bookings') || '[]');
@@ -254,9 +263,12 @@
       document.getElementById('statMessages').textContent = state.messages.length;
       document.getElementById('statUnread').textContent = state.messages.filter(m => m.status === 'Unread').length;
       const sList = state.shorts.filter(s => JSON.stringify(s).toLowerCase().includes(q));
+      const tList = state.tcd_posts.filter(p => JSON.stringify(p).toLowerCase().includes(q));
+      const rList = state.tcd_reports.filter(r => JSON.stringify(r).toLowerCase().includes(q));
       document.getElementById('tabBCount').textContent = bList.length;
       document.getElementById('tabMCount').textContent = mList.length;
       document.getElementById('tabSCount').textContent = sList.length;
+      document.getElementById('tabTCount').textContent = tList.length;
 
       const bWrap = document.getElementById('bookingsList');
       bWrap.innerHTML = bList.length ? bList.map(b => {
@@ -344,6 +356,59 @@
           </article>
         `;
       }).join('') : '<div class="empty" style="grid-column:1/-1">এখনো কোনো সফল ট্যুর Short আপলোড করা হয়নি।</div>';
+
+      document.getElementById('tcdPostsAdmin').innerHTML = tList.length ? tList.map(p => {
+        const stClass = p.status === 'approved' ? 'b-confirmed' : (p.status === 'pending' ? 'b-pending' : 'b-cancelled');
+        const ex = p.excuse === 'Custom' && p.custom_excuse ? p.custom_excuse : p.excuse;
+        return `
+          <article class="item" style="display:grid;grid-template-columns:160px 1fr;gap:20px;align-items:start">
+            <a href="${esc(p.poster_url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(p.poster_url)}" alt="${esc(p.department_code)}" style="width:160px;height:160px;object-fit:cover;border-radius:12px;border:1px solid #dfe6dc;display:block"></a>
+            <div>
+              <div class="item-head" style="margin-bottom:10px;padding-bottom:10px">
+                <div>
+                  <h2 class="item-title">${esc(p.department_code)} ${p.display_name ? '· ' + esc(p.display_name) : ''}</h2>
+                  <div class="item-meta">${esc(p.created_at)} · Template: ${esc(p.template)} · Consent: ${p.consent_given && p.subject_permission ? 'Yes' : 'No'}</div>
+                </div>
+                <span class="badge ${stClass}">${esc(p.status)}</span>
+              </div>
+              <p style="margin:0 0 12px;font-size:13px"><strong>অজুহাত:</strong> ${esc(ex)}</p>
+              <div class="action-group">
+                <button class="btn btn-dark" type="button" onclick="modTcd('post','${esc(p.id)}','approved')">Approve</button>
+                <button class="btn btn-outline" type="button" onclick="modTcd('post','${esc(p.id)}','rejected')">Reject</button>
+                <button class="btn btn-danger" type="button" onclick="modTcd('post','${esc(p.id)}','removed')">Remove</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('') : '<div class="empty">এখনো কোনো TCD পোস্টার সাবমিশন নেই।</div>';
+
+      document.getElementById('tcdReportsAdmin').innerHTML = rList.length ? rList.map(r => `
+        <article class="item">
+          <div class="item-head">
+            <div>
+              <h2 class="item-title">${esc(r.department_code)} · ${esc(r.type)}</h2>
+              <div class="item-meta">${esc(r.id)} · ${esc(r.created_at)}</div>
+            </div>
+            <span class="badge ${r.status === 'open' ? 'b-pending' : 'b-confirmed'}">${esc(r.status)}</span>
+          </div>
+          <div class="note-box"><strong>কারণ:</strong> ${esc(r.reason)}${r.details ? '<br><strong>বিস্তারিত:</strong> ' + esc(r.details) : ''}</div>
+          <div class="action-group">
+            <button class="btn btn-dark" type="button" onclick="modTcd('report','${esc(r.id)}','resolved')">Mark Resolved</button>
+            <button class="btn btn-outline" type="button" onclick="modTcd('report','${esc(r.id)}','dismissed')">Dismiss</button>
+          </div>
+        </article>
+      `).join('') : '<div class="empty">কোনো রিপোর্ট বা ডিলিট রিকোয়েস্ট নেই।</div>';
+    }
+
+    async function modTcd(target, id, status) {
+      await fetch('/api/admin/tcd', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': getPass() },
+        body: JSON.stringify({ target, id, status })
+      });
+      if (target === 'post') state.tcd_posts.forEach(p => { if (p.id === id) p.status = status; });
+      if (target === 'report') state.tcd_reports.forEach(r => { if (r.id === id) r.status = status; });
+      render();
     }
 
     document.getElementById('loginForm').addEventListener('submit', async e => {
@@ -361,6 +426,7 @@
       document.getElementById('bookingsList').hidden = currentTab !== 'bookings';
       document.getElementById('messagesList').hidden = currentTab !== 'messages';
       document.getElementById('shortsSection').hidden = currentTab !== 'shorts';
+      document.getElementById('tcdSection').hidden = currentTab !== 'tcd';
     }));
 
     document.getElementById('shortForm').addEventListener('submit', async e => {

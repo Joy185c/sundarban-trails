@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
  const rawPath=location.pathname.split('/').pop()||'index.html';
  const curPage=rawPath.endsWith('.html')?rawPath:(rawPath?rawPath+'.html':'index.html');
- const navTarget=curPage.startsWith('destination-')?'destinations.html':curPage;
+ const navTarget=curPage.startsWith('destination-')?'destinations.html':(curPage==='tour-cancel-department.html'?'tour-cancel.html':curPage);
  document.querySelectorAll('.header nav a').forEach(a=>{
   if(a.getAttribute('href')===navTarget&&!a.classList.contains('navbook')){
    a.classList.add('active');

@@ -9,6 +9,7 @@ import urllib.parse
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
 DATA_FILE = os.path.join(DATA_DIR, 'submissions.json')
 UPLOAD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uploads', 'shorts')
+TCD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uploads', 'tcd')
 ADMIN_PASS = '192848@joy'
 LOCK = threading.Lock()
 
@@ -16,7 +17,7 @@ LOCK = threading.Lock()
 def load_data():
     os.makedirs(DATA_DIR, exist_ok=True)
     if not os.path.exists(DATA_FILE):
-        return {'bookings': [], 'messages': [], 'shorts': []}
+        return {'bookings': [], 'messages': [], 'shorts': [], 'tcd_posts': [], 'tcd_reports': []}
     try:
         with open(DATA_FILE, 'r', encoding='utf-8') as f:
             data = json.load(f)
@@ -24,9 +25,11 @@ def load_data():
             'bookings': data.get('bookings', []),
             'messages': data.get('messages', []),
             'shorts': data.get('shorts', []),
+            'tcd_posts': data.get('tcd_posts', []),
+            'tcd_reports': data.get('tcd_reports', []),
         }
     except Exception:
-        return {'bookings': [], 'messages': [], 'shorts': []}
+        return {'bookings': [], 'messages': [], 'shorts': [], 'tcd_posts': [], 'tcd_reports': []}
 
 
 def save_data(data):
@@ -69,6 +72,24 @@ class AppHandler(http.server.SimpleHTTPRequestHandler):
             with LOCK:
                 data = load_data()
             return self.send_json(200, {'ok': True, 'shorts': data.get('shorts', [])})
+        if parsed.path == '/api/tcd/posts':
+            with LOCK:
+                data = load_data()
+            approved = [
+                {
+                    'department_code': p['department_code'],
+                    'display_name': p.get('display_name', ''),
+                    'excuse': p.get('excuse', ''),
+                    'custom_excuse': p.get('custom_excuse', ''),
+                    'funny_caption': p.get('funny_caption', ''),
+                    'template': p.get('template', ''),
+                    'poster_url': p.get('poster_url', ''),
+                    'created_at': p.get('created_at', ''),
+                }
+                for p in data.get('tcd_posts', [])
+                if p.get('status') == 'approved'
+            ]
+            return self.send_json(200, {'ok': True, 'posts': approved})
         if parsed.path == '/api/admin/data':
             if not self.check_auth():
                 return self.send_json(401, {'ok': False, 'error': 'Invalid password'})
@@ -189,6 +210,88 @@ class AppHandler(http.server.SimpleHTTPRequestHandler):
                     for x in data[kind]:
                         if x.get('id') == item_id:
                             x['status'] = new_status
+                save_data(data)
+            return self.send_json(200, {'ok': True})
+
+        if parsed.path == '/api/tcd/submit':
+            import base64
+            if not (body.get('consent_given') is True and body.get('subject_permission') is True):
+                return self.send_json(400, {'ok': False, 'error': 'Explicit consent and permission required'})
+            poster_b64 = str(body.get('posterDataUrl', '')).strip()
+            if not poster_b64.startswith('data:image/png;base64,'):
+                return self.send_json(400, {'ok': False, 'error': 'Valid PNG poster required'})
+            raw_b64 = poster_b64.split(',', 1)[1]
+            try:
+                img_bytes = base64.b64decode(raw_b64)
+            except Exception:
+                return self.send_json(400, {'ok': False, 'error': 'Invalid PNG encoding'})
+            if len(img_bytes) > 10 * 1024 * 1024:
+                return self.send_json(400, {'ok': False, 'error': 'Poster too large'})
+            os.makedirs(TCD_DIR, exist_ok=True)
+            with LOCK:
+                data = load_data()
+                posts = data.setdefault('tcd_posts', [])
+                next_num = len(posts) + 1
+                dept_code = f'TCD-{next_num:05d}'
+                fname = f'{dept_code}.png'
+                with open(os.path.join(TCD_DIR, fname), 'wb') as pf:
+                    pf.write(img_bytes)
+                entry = {
+                    'id': f'tcd_{int(time.time() * 1000)}',
+                    'department_code': dept_code,
+                    'display_name': str(body.get('display_name', '')).strip()[:40],
+                    'excuse': str(body.get('excuse', '')).strip()[:100],
+                    'custom_excuse': str(body.get('custom_excuse', '')).strip()[:100],
+                    'funny_caption': str(body.get('funny_caption', '')).strip()[:180],
+                    'template': str(body.get('template', 'wanted')).strip()[:30],
+                    'poster_url': f'uploads/tcd/{fname}',
+                    'consent_given': True,
+                    'subject_permission': True,
+                    'status': 'pending',
+                    'created_at': time.strftime('%Y-%m-%d %H:%M:%S'),
+                }
+                posts.insert(0, entry)
+                save_data(data)
+            return self.send_json(201, {'ok': True, 'department_code': dept_code, 'status': 'pending'})
+
+        if parsed.path == '/api/tcd/report':
+            dept_code = str(body.get('department_code', '')).strip()[:20]
+            reason = str(body.get('reason', '')).strip()[:80]
+            details = str(body.get('details', '')).strip()[:300]
+            req_type = str(body.get('type', 'report')).strip()
+            if not dept_code or not reason:
+                return self.send_json(400, {'ok': False, 'error': 'Department code and reason required'})
+            with LOCK:
+                data = load_data()
+                rep = {
+                    'id': f'REP-{int(time.time() * 1000)}',
+                    'department_code': dept_code,
+                    'type': req_type if req_type in ('report', 'deletion_request') else 'report',
+                    'reason': reason,
+                    'details': details,
+                    'status': 'open',
+                    'created_at': time.strftime('%Y-%m-%d %H:%M:%S'),
+                }
+                data.setdefault('tcd_reports', []).insert(0, rep)
+                save_data(data)
+            return self.send_json(201, {'ok': True})
+
+        if parsed.path == '/api/admin/tcd':
+            if not self.check_auth():
+                return self.send_json(401, {'ok': False, 'error': 'Unauthorized'})
+            target = body.get('target')  # 'post' or 'report'
+            item_id = body.get('id')
+            status = str(body.get('status', '')).strip()
+            with LOCK:
+                data = load_data()
+                if target == 'post' and status in ('pending', 'approved', 'rejected', 'removed'):
+                    for p in data.get('tcd_posts', []):
+                        if p.get('id') == item_id:
+                            p['status'] = status
+                elif target == 'report' and status in ('open', 'resolved', 'dismissed'):
+                    for r in data.get('tcd_reports', []):
+                        if r.get('id') == item_id:
+                            r['status'] = status
                 save_data(data)
             return self.send_json(200, {'ok': True})
 

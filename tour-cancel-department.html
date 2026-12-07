@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-bn="Tour Cancel Department | Sundarban Trails" data-en="Tour Cancel Department | Sundarban Trails">Tour Cancel Department | Sundarban Trails</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tcd.css">
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="index.html"><img class="logo-mark" src="logo.svg" alt=""><span>SUNDARBAN TRAILS<small data-bn="প্রকৃতির টানে, পথের গল্পে" data-en="TRAVEL WITH NATURE">প্রকৃতির টানে, পথের গল্পে</small></span></a>
+    <button class="menu" aria-label="মেনু">☰</button>
+    <nav>
+      <a href="index.html" data-bn="হোম" data-en="Home">হোম</a>
+      <a href="about.html" data-bn="আমাদের গল্প" data-en="Our Story">আমাদের গল্প</a>
+      <a href="destinations.html" data-bn="গন্তব্য" data-en="Destinations">গন্তব্য</a>
+      <a href="packages.html" data-bn="প্যাকেজ" data-en="Packages">প্যাকেজ</a>
+      <a href="tour-cancel.html" data-bn="ট্যুর ক্যানসেল?" data-en="Tour Cancel?">ট্যুর ক্যানসেল?</a>
+      <a href="contact.html" data-bn="যোগাযোগ" data-en="Contact">যোগাযোগ</a>
+      <a class="navbook" href="booking.html" data-bn="ভ্রমণ পরিকল্পনা ↗" data-en="Plan a trip ↗">ভ্রমণ পরিকল্পনা ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="tcd-hero">
+      <div class="wrap">
+        <small data-bn="TOUR CANCEL DEPARTMENT · PUBLIC ARCHIVE" data-en="TOUR CANCEL DEPARTMENT · PUBLIC ARCHIVE">TOUR CANCEL DEPARTMENT · PUBLIC ARCHIVE</small>
+        <h1 data-bn="ট্যুর বাতিলকারীদের <em>স্থায়ী ঠিকানা!</em>" data-en="The permanent archive of <em>tour cancellers!</em>">ট্যুর বাতিলকারীদের <em>স্থায়ী ঠিকানা!</em></h1>
+        <p data-bn="একবার ট্যুর ক্যানসেল করলে, ইতিহাসে নাম থেকে যাবে! (শুধুমাত্র সম্মতি ও অ্যাডমিন অনুমোদনপ্রাপ্ত পোস্টারসমূহ)" data-en="Cancel a tour once, and your excuse lives in history forever! (Approved & consented posters only)">একবার ট্যুর ক্যানসেল করলে, ইতিহাসে নাম থেকে যাবে! (শুধুমাত্র সম্মতি ও অ্যাডমিন অনুমোদনপ্রাপ্ত পোস্টারসমূহ)</p>
+        <div class="tcd-hero-actions">
+          <a class="btn lime" href="tour-cancel.html" data-bn="নতুন পোস্টার তৈরি করুন ↗" data-en="Create a Poster ↗">নতুন পোস্টার তৈরি করুন ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <div class="tcd-bar">
+        <input id="tcdSearch" type="search" placeholder="Department ID খুঁজুন (যেমন: TCD-00001)..." data-bn-ph="Department ID খুঁজুন (যেমন: TCD-00001)..." data-en-ph="Search by Department ID (e.g. TCD-00001)...">
+        <select id="tcdCategory">
+          <option value="all" data-bn="সব অজুহাত" data-en="All excuses">সব অজুহাত</option>
+          <option value="টাকা নাই ভাই!">টাকা নাই ভাই!</option>
+          <option value="পরীক্ষা সামনে!">পরীক্ষা সামনে!</option>
+          <option value="বাসায় যেতে দিচ্ছে না!">বাসায় যেতে দিচ্ছে না!</option>
+          <option value="ঘুম থেকে উঠতে পারবো না!">ঘুম থেকে উঠতে পারবো না!</option>
+          <option value="আব্বু ডাকছে!">আব্বু ডাকছে!</option>
+          <option value="পরে জানাবো!">পরে জানাবো!</option>
+          <option value="শরীর ভালো না!">শরীর ভালো না!</option>
+          <option value="Custom" data-bn="নিজে লেখা অজুহাত" data-en="Custom excuse">নিজে লেখা অজুহাত</option>
+        </select>
+        <span id="tcdCount" style="font-size:13px;font-weight:600;color:#103b2c"></span>
+      </div>
+
+      <div id="tcdFeed" class="tcd-feed"></div>
+      <div id="tcdEmpty" class="shorts-empty" hidden data-bn="এখনো কোনো অনুমোদিত পোস্টার নেই। প্রথম পোস্টারটি তৈরি করে জমা দিন!" data-en="No approved posters yet. Create and submit the first one!">এখনো কোনো অনুমোদিত পোস্টার নেই। প্রথম পোস্টারটি তৈরি করে জমা দিন!</div>
+      <div class="tcd-loadmore" id="loadMoreWrap" hidden>
+        <button id="loadMoreBtn" class="btn outline" type="button" data-bn="আরও দেখুন" data-en="Load More">আরও দেখুন</button>
+      </div>
+
+      <!-- Phase 6: Community Guidelines -->
+      <section class="tcd-rules">
+        <h2 data-bn="কমিউনিটি নীতিমালা ও গোপনীয়তা" data-en="Privacy & Community Guidelines">কমিউনিটি নীতিমালা ও গোপনীয়তা</h2>
+        <ol>
+          <li data-bn="শুধুমাত্র সেই ছবি আপলোড করুন যা ব্যবহারের অনুমতি আপনার কাছে আছে।" data-en="Upload only photographs you have permission to use.">শুধুমাত্র সেই ছবি আপলোড করুন যা ব্যবহারের অনুমতি আপনার কাছে আছে।</li>
+          <li data-bn="পাবলিক টাইমলাইনে প্রকাশের জন্য স্পষ্ট সম্মতি (Consent) বাধ্যতামূলক।" data-en="Public publication requires explicit consent.">পাবলিক টাইমলাইনে প্রকাশের জন্য স্পষ্ট সম্মতি (Consent) বাধ্যতামূলক।</li>
+          <li data-bn="হয়রানি, হুমকি, ঘৃণা বা অপমানজনক কোনো কনটেন্ট গ্রহণযোগ্য নয়।" data-en="No harassment, threats, hate, or humiliating content.">হয়রানি, হুমকি, ঘৃণা বা অপমানজনক কোনো কনটেন্ট গ্রহণযোগ্য নয়।</li>
+          <li data-bn="ফোন নম্বর, ঠিকানা, স্কুল বা ব্যক্তিগত গোপনীয় তথ্য যুক্ত করবেন না।" data-en="Do not include phone numbers, addresses, school details, or private information.">ফোন নম্বর, ঠিকানা, স্কুল বা ব্যক্তিগত গোপনীয় তথ্য যুক্ত করবেন না।</li>
+          <li data-bn="যেকোনো পোস্ট মুছে ফেলার জন্য ব্যবহারকারী ডিলিট রিকোয়েস্ট পাঠাতে পারবেন।" data-en="Users can request deletion of their posts at any time.">যেকোনো পোস্ট মুছে ফেলার জন্য ব্যবহারকারী ডিলিট রিকোয়েস্ট পাঠাতে পারবেন।</li>
+          <li data-bn="রিপোর্টকৃত বা অনুপযুক্ত যেকোনো কনটেন্ট অ্যাডমিন যেকোনো সময় সরাতে পারবেন।" data-en="Admins can remove reported or inappropriate content.">রিপোর্টকৃত বা অনুপযুক্ত যেকোনো কনটেন্ট অ্যাডমিন যেকোনো সময় সরাতে পারবেন।</li>
+        </ol>
+      </section>
+    </section>
+  </main>
+
+  <!-- Full-size Poster View Modal -->
+  <div id="viewBackdrop" class="tcd-modal-backdrop" hidden>
+    <div class="tcd-modal" style="width:min(600px,100%)">
+      <div class="tcd-modal-head">
+        <h3 id="viewTitle">TCD-00001</h3>
+        <button id="closeView" class="tcd-close" type="button" aria-label="Close">×</button>
+      </div>
+      <img id="viewImg" src="" alt="" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;border:1px solid #dfe6dc;margin-bottom:16px">
+      <div class="tcd-hero-actions">
+        <a id="viewDownload" class="btn dark" href="#" download="tour-cancel.png" data-bn="ডাউনলোড PNG ↓" data-en="Download PNG ↓">ডাউনলোড PNG ↓</a>
+        <button id="viewShare" class="btn lime" type="button" data-bn="শেয়ার করুন ↗" data-en="Share Poster ↗">শেয়ার করুন ↗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report / Deletion Request Modal -->
+  <div id="reportBackdrop" class="tcd-modal-backdrop" hidden>
+    <div class="tcd-modal">
+      <div class="tcd-modal-head">
+        <h3 data-bn="রিপোর্ট বা অপসারণের অনুরোধ" data-en="Report or Request Deletion">রিপোর্ট বা অপসারণের অনুরোধ</h3>
+        <button id="closeReport" class="tcd-close" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="reportForm">
+        <input id="repCode" type="hidden">
+        <div class="tcd-field">
+          <label data-bn="অনুরোধের ধরন" data-en="Request type">অনুরোধের ধরন</label>
+          <select id="repType">
+            <option value="report" data-bn="অনুপযুক্ত কনটেন্ট রিপোর্ট" data-en="Report inappropriate content">অনুপযুক্ত কনটেন্ট রিপোর্ট</option>
+            <option value="deletion_request" data-bn="পোস্ট ডিলিট করার অনুরোধ" data-en="Request post deletion">পোস্ট ডিলিট করার অনুরোধ</option>
+          </select>
+        </div>
+        <div class="tcd-field">
+          <label for="repReason" data-bn="কারণ" data-en="Reason">কারণ</label>
+          <input id="repReason" type="text" required maxlength="80" placeholder="যেমন: অনুমতি ছাড়া ছবি / ব্যক্তিগত তথ্য">
+        </div>
+        <div class="tcd-field">
+          <label for="repDetails" data-bn="বিস্তারিত (ঐচ্ছিক)" data-en="Details (optional)">বিস্তারিত (ঐচ্ছিক)</label>
+          <textarea id="repDetails" rows="3" maxlength="300"></textarea>
+        </div>
+        <button class="btn dark" type="submit" data-bn="জমা দিন ↗" data-en="Submit ↗">জমা দিন ↗</button>
+        <p id="repStatus" class="status" style="margin-top:10px"></p>
+      </form>
+    </div>
+  </div>
+
+  <footer><div class="wrap foot"><div class="foot-brand"><div class="brand"><img class="logo-mark" src="logo.svg" alt=""><span>SUNDARBAN TRAILS<small data-bn="প্রকৃতির টানে, পথের গল্পে" data-en="TRAVEL WITH NATURE">প্রকৃতির টানে, পথের গল্পে</small></span></div><p data-bn="বাংলাদেশের প্রকৃতি, মানুষের গল্প আর পথের সৌন্দর্য—আরও গভীরভাবে অনুভব করুন।" data-en="Feel Bangladesh’s landscapes, local stories and quiet beauty more deeply.">বাংলাদেশের প্রকৃতি, মানুষের গল্প আর পথের সৌন্দর্য—আরও গভীরভাবে অনুভব করুন।</p></div><div class="foot-col"><h4 data-bn="পেজসমূহ" data-en="Explore">পেজসমূহ</h4><a href="about.html" data-bn="আমাদের গল্প" data-en="Our Story">আমাদের গল্প</a><a href="destinations.html" data-bn="গন্তব্য" data-en="Destinations">গন্তব্য</a><a href="packages.html" data-bn="প্যাকেজ" data-en="Packages">প্যাকেজ</a><a href="tour-cancel.html" data-bn="ট্যুর ক্যানসেল?" data-en="Tour Cancel?">ট্যুর ক্যানসেল?</a><a href="tour-cancel-department.html" data-bn="ট্যুর ক্যানসেল ডিপার্টমেন্ট" data-en="Tour Cancel Dept">ট্যুর ক্যানসেল ডিপার্টমেন্ট</a><a href="contact.html" data-bn="যোগাযোগ" data-en="Contact">যোগাযোগ</a></div><div class="foot-col"><h4 data-bn="যোগাযোগ" data-en="Get in Touch">যোগাযোগ</h4><a href="tel:+8801521702979"><span data-bn="ফোন: ০১৫২১-৭০২৯৭৯" data-en="Phone: +880 1521-702979">ফোন: ০১৫২১-৭০২৯৭৯</span></a><a href="https://wa.me/8801521702979" target="_blank" rel="noopener noreferrer"><span data-bn="WhatsApp: ০১৫২১-৭০২৯৭৯ ↗" data-en="WhatsApp: +880 1521-702979 ↗">WhatsApp: ০১৫২১-৭০২৯৭৯ ↗</span></a><a href="mailto:joy185c@gmail.com"><span data-bn="ইমেইল: joy185c@gmail.com" data-en="Email: joy185c@gmail.com">ইমেইল: joy185c@gmail.com</span></a></div></div><div class="wrap footnote"><span data-bn="© ২০২৬ সুন্দরবন ট্রেইলস · প্রকৃতির প্রতি যত্নশীল ভ্রমণ" data-en="© 2026 Sundarban Trails · Nature with care">© ২০২৬ সুন্দরবন ট্রেইলস · প্রকৃতির প্রতি যত্নশীল ভ্রমণ</span><span>Developed by <a href="https://joykumaryuv.me" target="_blank" rel="noopener noreferrer">Joy Sarkar</a></span></div></footer>
+  <button class="lang" aria-label="ভাষা পরিবর্তন"><span>বাং</span><span>EN</span></button>
+  <a class="wa" href="https://wa.me/8801521702979" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp: 01521702979"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.52 14.95L2 22l5.2-1.36A9.9 9.9 0 1 0 12.04 2Zm5.78 14.02c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.13.1-1.82-.12-.42-.14-.96-.32-1.65-.62-2.9-1.25-4.8-4.18-4.95-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.02-2.41.27-.29.59-.36.79-.36h.57c.18 0 .43-.07.67.51.24.59.82 2.04.89 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.18-.31.4-.44.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.68 2.09 1.15 1.03 2.12 1.35 2.42 1.5.3.15.47.12.64-.08.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.7-.17 1.38Z"/></svg></a>
+  <button class="top" aria-label="উপরে যান">↑</button>
+  <script src="app.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      let allPosts = [];
+      let visibleLimit = 8;
+      const feed = document.getElementById('tcdFeed');
+      const empty = document.getElementById('tcdEmpty');
+      const countEl = document.getElementById('tcdCount');
+      const searchEl = document.getElementById('tcdSearch');
+      const catEl = document.getElementById('tcdCategory');
+      const loadWrap = document.getElementById('loadMoreWrap');
+      const loadBtn = document.getElementById('loadMoreBtn');
+
+      const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+      function filtered() {
+        const q = searchEl.value.trim().toLowerCase();
+        const cat = catEl.value;
+        return allPosts.filter(p => {
+          const catOk = cat === 'all' || p.excuse === cat;
+          const qOk = !q || (p.department_code || '').toLowerCase().includes(q) || (p.display_name || '').toLowerCase().includes(q);
+          return catOk && qOk;
+        });
+      }
+
+      function render() {
+        const list = filtered();
+        const slice = list.slice(0, visibleLimit);
+        countEl.textContent = `${list.length}টি পোস্টার`;
+        empty.hidden = list.length > 0;
+        loadWrap.hidden = list.length <= visibleLimit;
+        feed.innerHTML = slice.map((p, idx) => {
+          const excuseText = p.excuse === 'Custom' && p.custom_excuse ? p.custom_excuse : p.excuse;
+          return `
+            <article class="tcd-post">
+              <div class="tcd-post-img" data-view="${idx}">
+                <img loading="lazy" src="${esc(p.poster_url)}" alt="${esc(p.department_code)}">
+              </div>
+              <div class="tcd-post-body">
+                <div class="tcd-post-top">
+                  <span class="tcd-id">${esc(p.department_code)}</span>
+                  <span class="tcd-date">${esc((p.created_at || '').slice(0, 10))}</span>
+                </div>
+                ${p.display_name ? `<h3 class="tcd-post-name">${esc(p.display_name)}</h3>` : ''}
+                <span class="tcd-post-excuse">${esc(excuseText)}</span>
+                <div class="tcd-post-actions">
+                  <button type="button" data-view="${idx}">দেখুন</button>
+                  <button type="button" data-share="${idx}">শেয়ার</button>
+                  <button type="button" data-report="${esc(p.department_code)}">রিপোর্ট</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        feed.querySelectorAll('[data-view]').forEach(el => el.addEventListener('click', () => {
+          const p = slice[Number(el.dataset.view)];
+          document.getElementById('viewTitle').textContent = `${p.department_code}${p.display_name ? ' · ' + p.display_name : ''}`;
+          document.getElementById('viewImg').src = p.poster_url;
+          document.getElementById('viewDownload').href = p.poster_url;
+          document.getElementById('viewDownload').download = `${p.department_code}.png`;
+          document.getElementById('viewShare').onclick = () => sharePost(p);
+          document.getElementById('viewBackdrop').hidden = false;
+        }));
+        feed.querySelectorAll('[data-share]').forEach(el => el.addEventListener('click', () => sharePost(slice[Number(el.dataset.share)])));
+        feed.querySelectorAll('[data-report]').forEach(el => el.addEventListener('click', () => {
+          document.getElementById('repCode').value = el.dataset.report;
+          document.getElementById('repStatus').textContent = '';
+          document.getElementById('reportBackdrop').hidden = false;
+        }));
+      }
+
+      async function sharePost(p) {
+        const url = `${location.origin}/tour-cancel-department?id=${encodeURIComponent(p.department_code)}`;
+        const text = `${p.department_code} — Sundarban Trails Tour Cancel Department`;
+        if (navigator.share) {
+          try { await navigator.share({ title: text, text, url }); return; } catch (_) {}
+        }
+        try {
+          await navigator.clipboard.writeText(url);
+          alert('পোস্টারের লিংক কপি করা হয়েছে!');
+        } catch (_) {
+          prompt('লিংকটি কপি করুন:', url);
+        }
+      }
+
+      document.getElementById('closeView').addEventListener('click', () => { document.getElementById('viewBackdrop').hidden = true; });
+      document.getElementById('closeReport').addEventListener('click', () => { document.getElementById('reportBackdrop').hidden = true; });
+
+      document.getElementById('reportForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const st = document.getElementById('repStatus');
+        const payload = {
+          department_code: document.getElementById('repCode').value,
+          type: document.getElementById('repType').value,
+          reason: document.getElementById('repReason').value.trim(),
+          details: document.getElementById('repDetails').value.trim()
+        };
+        try {
+          const r = await fetch('/api/tcd/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          if (r.ok) {
+            st.textContent = 'আপনার অনুরোধটি অ্যাডমিনের কাছে পাঠানো হয়েছে।';
+            e.target.reset();
+            return;
+          }
+        } catch (_) {}
+        st.textContent = 'রিপোর্ট পাঠাতে ব্যাকএন্ড সার্ভার চালু থাকতে হবে।';
+      });
+
+      searchEl.addEventListener('input', () => { visibleLimit = 8; render(); });
+      catEl.addEventListener('change', () => { visibleLimit = 8; render(); });
+      loadBtn.addEventListener('click', () => { visibleLimit += 8; render(); });
+
+      const qId = new URLSearchParams(location.search).get('id');
+      if (qId) searchEl.value = qId;
+
+      fetch('/api/tcd/posts')
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(d => {
+          allPosts = d.posts || [];
+          render();
+        })
+        .catch(() => {
+          allPosts = [];
+          render();
+        });
+    });
+  </script>
+</body>
+</html>

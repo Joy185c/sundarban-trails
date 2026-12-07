@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-bn="Tour Cancel Keno? | Sundarban Trails" data-en="Tour Cancel Keno? | Sundarban Trails">Tour Cancel Keno? | Sundarban Trails</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tcd.css">
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="index.html"><img class="logo-mark" src="logo.svg" alt=""><span>SUNDARBAN TRAILS<small data-bn="প্রকৃতির টানে, পথের গল্পে" data-en="TRAVEL WITH NATURE">প্রকৃতির টানে, পথের গল্পে</small></span></a>
+    <button class="menu" aria-label="মেনু">☰</button>
+    <nav>
+      <a href="index.html" data-bn="হোম" data-en="Home">হোম</a>
+      <a href="about.html" data-bn="আমাদের গল্প" data-en="Our Story">আমাদের গল্প</a>
+      <a href="destinations.html" data-bn="গন্তব্য" data-en="Destinations">গন্তব্য</a>
+      <a href="packages.html" data-bn="প্যাকেজ" data-en="Packages">প্যাকেজ</a>
+      <a href="tour-cancel.html" data-bn="ট্যুর ক্যানসেল?" data-en="Tour Cancel?">ট্যুর ক্যানসেল?</a>
+      <a href="contact.html" data-bn="যোগাযোগ" data-en="Contact">যোগাযোগ</a>
+      <a class="navbook" href="booking.html" data-bn="ভ্রমণ পরিকল্পনা ↗" data-en="Plan a trip ↗">ভ্রমণ পরিকল্পনা ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="tcd-hero">
+      <div class="wrap">
+        <small data-bn="TOUR CANCEL KENO? · POSTER STUDIO" data-en="TOUR CANCEL KENO? · POSTER STUDIO">TOUR CANCEL KENO? · POSTER STUDIO</small>
+        <h1 data-bn="আপনার গ্রুপের ট্যুর প্ল্যান <em>ক্যানসেল করে কে?</em>" data-en="Who always cancels <em>your group tour?</em>">আপনার গ্রুপের ট্যুর প্ল্যান <em>ক্যানসেল করে কে?</em></h1>
+        <p data-bn="Your Friend. Their Excuse. Our Poster! — বন্ধুর অজুহাত দিয়ে মজার ১০৮০×১০৮০ পোস্টার বানান।" data-en="Your Friend. Their Excuse. Our Poster! — Build a 1080×1080 poster in seconds.">Your Friend. Their Excuse. Our Poster! — বন্ধুর অজুহাত দিয়ে মজার ১০৮০×১০৮০ পোস্টার বানান।</p>
+        <div class="tcd-hero-actions">
+          <a class="btn lime" href="tour-cancel-department.html" data-bn="Tour Cancel Department দেখুন ↗" data-en="Visit Tour Cancel Department ↗">Tour Cancel Department দেখুন ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap tcd-studio">
+      <div class="tcd-panel">
+        <span class="tcd-step-label" data-bn="ধাপ ১–৪ · পোস্টার তৈরি করুন" data-en="STEPS 1–4 · CUSTOMIZE POSTER">ধাপ ১–৪ · পোস্টার তৈরি করুন</span>
+        <h2 data-bn="পোস্টার কনফিগারেশন" data-en="Poster Controls">পোস্টার কনফিগারেশন</h2>
+
+        <div id="dropZone" class="tcd-drop">
+          <strong data-bn="বন্ধুর ছবি আপলোড করুন বা এখানে ড্র্যাগ করুন" data-en="Upload or drag & drop friend's photo">বন্ধুর ছবি আপলোড করুন বা এখানে ড্র্যাগ করুন</strong>
+          <small data-bn="JPG, JPEG, PNG, WebP · সর্বোচ্চ ৮ MB (শুধুমাত্র আপনার ব্রাউজারে প্রসেস হবে)" data-en="JPG, JPEG, PNG, WebP · Max 8 MB (processed locally in browser)">JPG, JPEG, PNG, WebP · সর্বোচ্চ ৮ MB (শুধুমাত্র আপনার ব্রাউজারে প্রসেস হবে)</small>
+          <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp">
+        </div>
+        <p id="fileErr" class="tcd-file-err"></p>
+
+        <div class="tcd-crop-controls">
+          <label><span data-bn="জুম" data-en="Zoom">জুম</span><input id="zoomRange" type="range" min="1" max="2.8" step="0.05" value="1"></label>
+          <label><span data-bn="আড়াআড়ি অবস্থান" data-en="Horizontal">আড়াআড়ি অবস্থান</span><input id="panXRange" type="range" min="-100" max="100" step="1" value="0"></label>
+          <label><span data-bn="লম্বালম্বি অবস্থান" data-en="Vertical">লম্বালম্বি অবস্থান</span><input id="panYRange" type="range" min="-100" max="100" step="1" value="0"></label>
+        </div>
+
+        <div class="tcd-field">
+          <label for="friendName" data-bn="নাম বা ডাকনাম (ঐচ্ছিক)" data-en="Display name or nickname (optional)">নাম বা ডাকনাম (ঐচ্ছিক)</label>
+          <input id="friendName" type="text" maxlength="40" placeholder="যেমন: রাকিব ভাই / ক্যাপ্টেন অজুহাত" data-bn-ph="যেমন: রাকিব ভাই / ক্যাপ্টেন অজুহাত" data-en-ph="e.g. Rakib Bhai">
+        </div>
+
+        <div class="tcd-field">
+          <label data-bn="অজুহাত বেছে নিন" data-en="Select cancellation excuse">অজুহাত বেছে নিন</label>
+          <div class="tcd-chips" id="excuseChips">
+            <button type="button" class="tcd-chip active" data-excuse="টাকা নাই ভাই!">টাকা নাই ভাই!</button>
+            <button type="button" class="tcd-chip" data-excuse="পরীক্ষা সামনে!">পরীক্ষা সামনে!</button>
+            <button type="button" class="tcd-chip" data-excuse="বাসায় যেতে দিচ্ছে না!">বাসায় যেতে দিচ্ছে না!</button>
+            <button type="button" class="tcd-chip" data-excuse="ঘুম থেকে উঠতে পারবো না!">ঘুম থেকে উঠতে পারবো না!</button>
+            <button type="button" class="tcd-chip" data-excuse="আব্বু ডাকছে!">আব্বু ডাকছে!</button>
+            <button type="button" class="tcd-chip" data-excuse="পরে জানাবো!">পরে জানাবো!</button>
+            <button type="button" class="tcd-chip" data-excuse="শরীর ভালো না!">শরীর ভালো না!</button>
+            <button type="button" class="tcd-chip" data-excuse="__custom__" data-bn="নিজে লিখুন" data-en="Custom excuse">নিজে লিখুন</button>
+          </div>
+          <div id="customExcuseWrap" hidden>
+            <input id="customExcuse" type="text" maxlength="100" placeholder="সর্বোচ্চ ১০০ অক্ষরে অজুহাত লিখুন..." data-bn-ph="সর্বোচ্চ ১০০ অক্ষরে অজুহাত লিখুন..." data-en-ph="Write custom excuse (max 100 chars)...">
+            <div class="tcd-char" id="customCount">0/100</div>
+          </div>
+        </div>
+
+        <div class="tcd-field">
+          <label data-bn="পোস্টার টেমপ্লেট" data-en="Poster template">পোস্টার টেমপ্লেট</label>
+          <div class="tcd-templates" id="templateGrid">
+            <button type="button" class="tcd-tpl active" data-tpl="wanted"><strong>WANTED</strong><small data-bn="Tour Cancel Suspect" data-en="Tour Cancel Suspect">Tour Cancel Suspect</small></button>
+            <button type="button" class="tcd-tpl" data-tpl="excuse_master"><strong>EXCUSE MASTER</strong><small data-bn="Professional Excuse Maker" data-en="Professional Excuse Maker">Professional Excuse Maker</small></button>
+            <button type="button" class="tcd-tpl" data-tpl="breaking_news"><strong>BREAKING NEWS</strong><small data-bn="Tour Cancelled" data-en="Tour Cancelled">Tour Cancelled</small></button>
+            <button type="button" class="tcd-tpl" data-tpl="travel_chaos"><strong>TRAVEL CHAOS</strong><small data-bn="One Friend, No Tour" data-en="One Friend, No Tour">One Friend, No Tour</small></button>
+          </div>
+        </div>
+
+        <div class="tcd-field">
+          <label for="captionInput" data-bn="মজার ক্যাপশন" data-en="Funny caption">মজার ক্যাপশন</label>
+          <div class="tcd-caption-row">
+            <input id="captionInput" type="text" maxlength="180">
+            <button id="tryCaptionBtn" class="btn outline" type="button" data-bn="অন্য ক্যাপশন ↺" data-en="Try Another ↺">অন্য ক্যাপশন ↺</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tcd-preview-wrap">
+        <div class="tcd-canvas-box">
+          <canvas id="posterCanvas" width="1080" height="1080"></canvas>
+        </div>
+        <p class="tcd-drag-hint" data-bn="ছবিটি ঠিক জায়গায় বসাতে পোস্টারের ভেতরে ড্র্যাগ করুন (আউটপুট: ১০৮০×১০৮০ PNG)" data-en="Drag photo directly inside preview to reposition (1080×1080 PNG)">ছবিটি ঠিক জায়গায় বসাতে পোস্টারের ভেতরে ড্র্যাগ করুন (আউটপুট: ১০৮০×১০৮০ PNG)</p>
+        <div class="tcd-output-actions">
+          <button id="downloadBtn" class="btn dark" type="button" data-bn="Download My Poster ↓" data-en="Download My Poster ↓">Download My Poster ↓</button>
+          <button id="joinBtn" class="btn lime" type="button" data-bn="Join Tour Cancel Department ↗" data-en="Join Tour Cancel Department ↗">Join Tour Cancel Department ↗</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Consent Confirmation Modal (Phase 2) -->
+  <div id="consentBackdrop" class="tcd-modal-backdrop" hidden>
+    <div class="tcd-modal" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+      <div class="tcd-modal-head">
+        <h3 id="consentTitle" data-bn="পাবলিক প্রকাশের সম্মতি নিশ্চিত করুন" data-en="Confirm Public Publication Consent">পাবলিক প্রকাশের সম্মতি নিশ্চিত করুন</h3>
+        <button id="closeConsent" class="tcd-close" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="consentForm">
+        <div class="tcd-field">
+          <label for="publicName" data-bn="পাবলিক ডিসপ্লে নাম / ডাকনাম (ঐচ্ছিক)" data-en="Optional public display name">পাবলিক ডিসপ্লে নাম / ডাকনাম (ঐচ্ছিক)</label>
+          <input id="publicName" type="text" maxlength="40" placeholder="খালি রাখলে নাম ছাড়াই প্রকাশ হবে">
+        </div>
+        <label class="tcd-check">
+          <input id="c1" type="checkbox" required>
+          <span data-bn="আমি চাই তৈরি করা পোস্টারটি Tour Cancel Department-এ সবার জন্য প্রকাশিত হোক।" data-en="I want this generated poster published publicly in Tour Cancel Department.">আমি চাই তৈরি করা পোস্টারটি Tour Cancel Department-এ সবার জন্য প্রকাশিত হোক।</span>
+        </label>
+        <label class="tcd-check">
+          <input id="c2" type="checkbox" required>
+          <span data-bn="ছবিতে থাকা ব্যক্তির কাছ থেকে এটি ব্যবহারের স্পষ্ট অনুমতি আমার আছে।" data-en="I have explicit permission from the person shown in the photograph.">ছবিতে থাকা ব্যক্তির কাছ থেকে এটি ব্যবহারের স্পষ্ট অনুমতি আমার আছে।</span>
+        </label>
+        <label class="tcd-check">
+          <input id="c3" type="checkbox" required>
+          <span data-bn="আমি বুঝি যে অনুমোদনের পর ভিজিটররা পোস্টারটি দেখতে ও শেয়ার করতে পারবেন। কোনো মূল ছবি আলাদাভাবে সংরক্ষণ বা প্রকাশ করা হবে না।" data-en="I understand public visitors can view and share the approved poster. Original photos are never published separately.">আমি বুঝি যে অনুমোদনের পর ভিজিটররা পোস্টারটি দেখতে ও শেয়ার করতে পারবেন। কোনো মূল ছবি আলাদাভাবে সংরক্ষণ বা প্রকাশ করা হবে না।</span>
+        </label>
+        <div class="tcd-notice" data-bn="নোট: অ্যাডমিন মডারেশনের পর পোস্টারটি পাবলিক টাইমলাইনে যুক্ত হবে। সম্মতি না দিলে পোস্টারটি প্রাইভেট থাকবে—শুধু ডাউনলোড করতে পারবেন।" data-en="Note: Posters appear on the public timeline only after admin moderation. Without consent, keep it private via download only.">নোট: অ্যাডমিন মডারেশনের পর পোস্টারটি পাবলিক টাইমলাইনে যুক্ত হবে। সম্মতি না দিলে পোস্টারটি প্রাইভেট থাকবে—শুধু ডাউনলোড করতে পারবেন।</div>
+        <div class="tcd-hero-actions">
+          <button class="btn dark" type="submit" data-bn="সম্মতি দিয়ে জমা দিন ↗" data-en="Submit with Consent ↗">সম্মতি দিয়ে জমা দিন ↗</button>
+          <button id="cancelConsent" class="btn outline" type="button" data-bn="বাতিল (শুধু প্রাইভেট রাখুন)" data-en="Cancel (Keep Private)">বাতিল (শুধু প্রাইভেট রাখুন)</button>
+        </div>
+        <p id="consentStatus" class="status" style="margin-top:12px"></p>
+      </form>
+    </div>
+  </div>
+
+  <footer><div class="wrap foot"><div class="foot-brand"><div class="brand"><img class="logo-mark" src="logo.svg" alt=""><span>SUNDARBAN TRAILS<small data-bn="প্রকৃতির টানে, পথের গল্পে" data-en="TRAVEL WITH NATURE">প্রকৃতির টানে, পথের গল্পে</small></span></div><p data-bn="বাংলাদেশের প্রকৃতি, মানুষের গল্প আর পথের সৌন্দর্য—আরও গভীরভাবে অনুভব করুন।" data-en="Feel Bangladesh’s landscapes, local stories and quiet beauty more deeply.">বাংলাদেশের প্রকৃতি, মানুষের গল্প আর পথের সৌন্দর্য—আরও গভীরভাবে অনুভব করুন।</p></div><div class="foot-col"><h4 data-bn="পেজসমূহ" data-en="Explore">পেজসমূহ</h4><a href="about.html" data-bn="আমাদের গল্প" data-en="Our Story">আমাদের গল্প</a><a href="destinations.html" data-bn="গন্তব্য" data-en="Destinations">গন্তব্য</a><a href="packages.html" data-bn="প্যাকেজ" data-en="Packages">প্যাকেজ</a><a href="tour-cancel.html" data-bn="ট্যুর ক্যানসেল?" data-en="Tour Cancel?">ট্যুর ক্যানসেল?</a><a href="tour-cancel-department.html" data-bn="ট্যুর ক্যানসেল ডিপার্টমেন্ট" data-en="Tour Cancel Dept">ট্যুর ক্যানসেল ডিপার্টমেন্ট</a><a href="contact.html" data-bn="যোগাযোগ" data-en="Contact">যোগাযোগ</a></div><div class="foot-col"><h4 data-bn="যোগাযোগ" data-en="Get in Touch">যোগাযোগ</h4><a href="tel:+8801521702979"><span data-bn="ফোন: ০১৫২১-৭০২৯৭৯" data-en="Phone: +880 1521-702979">ফোন: ০১৫২১-৭০২৯৭৯</span></a><a href="https://wa.me/8801521702979" target="_blank" rel="noopener noreferrer"><span data-bn="WhatsApp: ০১৫২১-৭০২৯৭৯ ↗" data-en="WhatsApp: +880 1521-702979 ↗">WhatsApp: ০১৫২১-৭০২৯৭৯ ↗</span></a><a href="mailto:joy185c@gmail.com"><span data-bn="ইমেইল: joy185c@gmail.com" data-en="Email: joy185c@gmail.com">ইমেইল: joy185c@gmail.com</span></a></div></div><div class="wrap footnote"><span data-bn="© ২০২৬ সুন্দরবন ট্রেইলস · প্রকৃতির প্রতি যত্নশীল ভ্রমণ" data-en="© 2026 Sundarban Trails · Nature with care">© ২০২৬ সুন্দরবন ট্রেইলস · প্রকৃতির প্রতি যত্নশীল ভ্রমণ</span><span>Developed by <a href="https://joykumaryuv.me" target="_blank" rel="noopener noreferrer">Joy Sarkar</a></span></div></footer>
+  <button class="lang" aria-label="ভাষা পরিবর্তন"><span>বাং</span><span>EN</span></button>
+  <a class="wa" href="https://wa.me/8801521702979" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp: 01521702979"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.52 14.95L2 22l5.2-1.36A9.9 9.9 0 1 0 12.04 2Zm5.78 14.02c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.13.1-1.82-.12-.42-.14-.96-.32-1.65-.62-2.9-1.25-4.8-4.18-4.95-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.02-2.41.27-.29.59-.36.79-.36h.57c.18 0 .43-.07.67.51.24.59.82 2.04.89 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.18-.31.4-.44.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.68 2.09 1.15 1.03 2.12 1.35 2.42 1.5.3.15.47.12.64-.08.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.7-.17 1.38Z"/></svg></a>
+  <button class="top" aria-label="উপরে যান">↑</button>
+  <script src="app.js" defer></script>
+  <script src="tour-cancel.js" defer></script>
+</body>
+</html>
