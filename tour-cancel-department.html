@@ -149,32 +149,66 @@
         });
       }
 
+      function renderCommentsHtml(cmts) {
+        if (!cmts || !cmts.length) {
+          return '<div class="ig-cmt-empty">এখনো কোনো কমেন্ট নেই — প্রথম কমেন্টটি করুন!</div>';
+        }
+        return cmts.map(c => `
+          <div class="ig-cmt">
+            <div><strong>${esc(c.author_name || 'Tour Planner')}</strong><span>${esc(c.comment_text)}</span></div>
+            <small>${esc((c.created_at || '').slice(0, 16))}</small>
+          </div>
+        `).join('');
+      }
+
       function render() {
         const list = filtered();
         const slice = list.slice(0, visibleLimit);
         countEl.textContent = `${list.length}টি পোস্টার`;
         empty.hidden = list.length > 0;
         loadWrap.hidden = list.length <= visibleLimit;
+        const defaultAuthor = localStorage.getItem('st-comment-author') || 'Tour Planner';
+
         feed.innerHTML = slice.map((p, idx) => {
           const excuseText = p.excuse === 'Custom' && p.custom_excuse ? p.custom_excuse : p.excuse;
+          const authorTitle = p.display_name || 'The Mystery Friend';
+          const cmts = p.comments || [];
           return `
-            <article class="tcd-post">
-              <div class="tcd-post-img" data-view="${idx}">
+            <article class="ig-post">
+              <div class="ig-head">
+                <div class="ig-user">
+                  <div class="ig-avatar">${esc(authorTitle.slice(0, 2).toUpperCase())}</div>
+                  <div class="ig-user-meta">
+                    <strong>${esc(authorTitle)}</strong>
+                    <small>${esc(p.department_code)} · Sundarban Trails</small>
+                  </div>
+                </div>
+                <div class="ig-head-right">
+                  <span class="tcd-id">${esc(p.department_code)}</span>
+                  <button class="ig-more" type="button" data-report="${esc(p.department_code)}">রিপোর্ট</button>
+                </div>
+              </div>
+              <div class="ig-media" data-view="${idx}">
                 <img loading="lazy" src="${esc(p.poster_url)}" alt="${esc(p.department_code)}">
               </div>
-              <div class="tcd-post-body">
-                <div class="tcd-post-top">
-                  <span class="tcd-id">${esc(p.department_code)}</span>
-                  <span class="tcd-date">${esc((p.created_at || '').slice(0, 10))}</span>
+              <div class="ig-actions">
+                <div class="ig-act-left">
+                  <button class="ig-btn" type="button" data-focus-cmt="${esc(p.department_code)}">কমেন্ট (${cmts.length})</button>
+                  <button class="ig-btn" type="button" data-share="${idx}">শেয়ার ↗</button>
+                  <a class="ig-btn ig-btn-dl" href="${esc(p.poster_url)}" download="${esc(p.department_code)}.png">ডাউনলোড ↓</a>
                 </div>
-                ${p.display_name ? `<h3 class="tcd-post-name">${esc(p.display_name)}</h3>` : ''}
-                <span class="tcd-post-excuse">${esc(excuseText)}</span>
-                <div class="tcd-post-actions">
-                  <button type="button" data-view="${idx}">দেখুন</button>
-                  <button type="button" data-share="${idx}">শেয়ার</button>
-                  <button type="button" data-report="${esc(p.department_code)}">রিপোর্ট</button>
-                </div>
+                <span class="tcd-date">${esc((p.created_at || '').slice(0, 10))}</span>
               </div>
+              <div class="ig-caption">
+                <strong>${esc(authorTitle)}</strong>
+                <span class="tcd-post-excuse">${esc(excuseText)}</span>
+              </div>
+              <div class="ig-comments" id="cmts-${esc(p.department_code)}">${renderCommentsHtml(cmts)}</div>
+              <form class="ig-cmt-form" data-cmt-form="${esc(p.department_code)}">
+                <input class="ig-author" type="text" maxlength="40" value="${esc(defaultAuthor)}" aria-label="আপনার নাম" placeholder="নাম (Tour Planner)">
+                <input class="ig-text" type="text" required maxlength="300" placeholder="কমেন্ট লিখুন...">
+                <button type="submit">Post</button>
+              </form>
             </article>
           `;
         }).join('');
@@ -193,6 +227,45 @@
           document.getElementById('repCode').value = el.dataset.report;
           document.getElementById('repStatus').textContent = '';
           document.getElementById('reportBackdrop').hidden = false;
+        }));
+        feed.querySelectorAll('[data-focus-cmt]').forEach(el => el.addEventListener('click', () => {
+          const form = feed.querySelector(`[data-cmt-form="${el.dataset.focusCmt}"]`);
+          form?.querySelector('.ig-text')?.focus();
+        }));
+        feed.querySelectorAll('[data-cmt-form]').forEach(form => form.addEventListener('submit', async e => {
+          e.preventDefault();
+          const code = form.dataset.cmtForm;
+          const authorInput = form.querySelector('.ig-author');
+          const textInput = form.querySelector('.ig-text');
+          const author_name = authorInput.value.trim() || 'Tour Planner';
+          const comment_text = textInput.value.trim();
+          if (!comment_text) return;
+          try { localStorage.setItem('st-comment-author', author_name); } catch (_) {}
+
+          let saved = null;
+          try {
+            const r = await fetch('/api/tcd/comments', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ department_code: code, author_name, comment_text })
+            });
+            if (r.ok) saved = (await r.json()).comment;
+          } catch (_) {}
+          if (!saved) {
+            saved = { id: 'CMT-' + Date.now(), department_code: code, author_name, comment_text, created_at: new Date().toISOString().slice(0, 16).replace('T', ' ') };
+            try {
+              const allLocal = JSON.parse(localStorage.getItem('st-tcd-posts') || '[]');
+              allLocal.forEach(p => { if (p.department_code === code) { p.comments = p.comments || []; p.comments.push(saved); } });
+              localStorage.setItem('st-tcd-posts', JSON.stringify(allLocal));
+            } catch (_) {}
+          }
+          const postObj = allPosts.find(p => p.department_code === code);
+          if (postObj) {
+            postObj.comments = postObj.comments || [];
+            postObj.comments.push(saved);
+          }
+          textInput.value = '';
+          render();
         }));
       }
 

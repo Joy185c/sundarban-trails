@@ -27,9 +27,10 @@ def load_data():
             'shorts': data.get('shorts', []),
             'tcd_posts': data.get('tcd_posts', []),
             'tcd_reports': data.get('tcd_reports', []),
+            'tcd_comments': data.get('tcd_comments', []),
         }
     except Exception:
-        return {'bookings': [], 'messages': [], 'shorts': [], 'tcd_posts': [], 'tcd_reports': []}
+        return {'bookings': [], 'messages': [], 'shorts': [], 'tcd_posts': [], 'tcd_reports': [], 'tcd_comments': []}
 
 
 def save_data(data):
@@ -75,6 +76,9 @@ class AppHandler(http.server.SimpleHTTPRequestHandler):
         if parsed.path == '/api/tcd/posts':
             with LOCK:
                 data = load_data()
+            cmts_by_code = {}
+            for c in data.get('tcd_comments', []):
+                cmts_by_code.setdefault(c.get('department_code', ''), []).append(c)
             approved = [
                 {
                     'department_code': p['department_code'],
@@ -85,11 +89,19 @@ class AppHandler(http.server.SimpleHTTPRequestHandler):
                     'template': p.get('template', ''),
                     'poster_url': p.get('poster_url', ''),
                     'created_at': p.get('created_at', ''),
+                    'comments': cmts_by_code.get(p['department_code'], []),
                 }
                 for p in data.get('tcd_posts', [])
                 if p.get('status') == 'approved'
             ]
             return self.send_json(200, {'ok': True, 'posts': approved})
+        if parsed.path == '/api/tcd/comments':
+            with LOCK:
+                data = load_data()
+            qs = urllib.parse.parse_qs(parsed.query)
+            code = (qs.get('department_code', [''])[0]).strip()
+            cmts = [c for c in data.get('tcd_comments', []) if not code or c.get('department_code') == code]
+            return self.send_json(200, {'ok': True, 'comments': cmts})
         if parsed.path == '/api/admin/data':
             if not self.check_auth():
                 return self.send_json(401, {'ok': False, 'error': 'Invalid password'})
@@ -253,6 +265,25 @@ class AppHandler(http.server.SimpleHTTPRequestHandler):
                 posts.insert(0, entry)
                 save_data(data)
             return self.send_json(201, {'ok': True, 'department_code': dept_code, 'status': 'approved'})
+
+        if parsed.path == '/api/tcd/comments':
+            dept_code = str(body.get('department_code', '')).strip()[:20]
+            author_name = str(body.get('author_name', '')).strip()[:40] or 'Tour Planner'
+            comment_text = str(body.get('comment_text', '')).strip()[:300]
+            if not dept_code or not comment_text:
+                return self.send_json(400, {'ok': False, 'error': 'Department code and comment text required'})
+            with LOCK:
+                data = load_data()
+                cmt = {
+                    'id': f'CMT-{int(time.time() * 1000)}',
+                    'department_code': dept_code,
+                    'author_name': author_name,
+                    'comment_text': comment_text,
+                    'created_at': time.strftime('%Y-%m-%d %H:%M'),
+                }
+                data.setdefault('tcd_comments', []).append(cmt)
+                save_data(data)
+            return self.send_json(201, {'ok': True, 'comment': cmt})
 
         if parsed.path == '/api/tcd/report':
             dept_code = str(body.get('department_code', '')).strip()[:20]
