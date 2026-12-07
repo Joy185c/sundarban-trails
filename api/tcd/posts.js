@@ -7,7 +7,8 @@ module.exports = async (req, res) => {
     const [posts, comments] = await Promise.all([
       sql`
         SELECT department_code, display_name, excuse, custom_excuse, funny_caption, template,
-               poster_data_url AS poster_url, to_char(created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at
+               '/api/tcd/image?code=' || department_code AS poster_url,
+               to_char(created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at
         FROM tour_cancel_posts
         WHERE status = 'approved'
         ORDER BY created_at DESC

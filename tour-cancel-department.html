@@ -313,6 +313,7 @@
       const qId = new URLSearchParams(location.search).get('id');
       if (qId) searchEl.value = qId;
 
+      countEl.textContent = 'লোড হচ্ছে...';
       fetch('/api/tcd/posts')
         .then(r => r.ok ? r.json() : Promise.reject())
         .then(d => {
