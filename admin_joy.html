@@ -159,6 +159,10 @@
           state.bookings = data.bookings || [];
           state.messages = data.messages || [];
           ok = true;
+        } else if (res.status === 404 && pass === FALLBACK_PASS) {
+          state.bookings = JSON.parse(localStorage.getItem('st-bookings') || '[]');
+          state.messages = JSON.parse(localStorage.getItem('st-messages') || '[]');
+          ok = true;
         }
       } catch (_) {
         if (pass === FALLBACK_PASS) {
