@@ -6,7 +6,7 @@
   <title>Admin Panel | Sundarban Trails</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/logo.svg">
   <style>
     *{box-sizing:border-box}
     [hidden]{display:none!important}
@@ -17,7 +17,7 @@
     .wrap{width:min(1180px,calc(100% - 32px));margin:auto}
 
     /* Login Gate */
-    .gate{min-height:100svh;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,rgba(8,41,30,.92),rgba(7,30,22,.96)),url('images/tea-garden.jpg') center/cover no-repeat}
+    .gate{min-height:100svh;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,rgba(8,41,30,.92),rgba(7,30,22,.96)),url('../assets/images/tea-garden.jpg') center/cover no-repeat}
     .login-card{width:min(400px,100%);background:#fff;border:1px solid #dfe6dc;border-radius:16px;padding:32px;box-shadow:0 20px 48px rgba(5,20,14,.28)}
     .login-brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
     .login-brand img{width:36px;height:36px;border-radius:8px}
@@ -95,7 +95,7 @@
   <section id="loginGate" class="gate">
     <form id="loginForm" class="login-card">
       <div class="login-brand">
-        <img src="logo.svg" alt="">
+        <img src="../assets/icons/logo.svg" alt="">
         <div>
           <strong>SUNDARBAN TRAILS</strong>
           <small>Admin Control Panel</small>
@@ -115,12 +115,12 @@
     <header class="topbar">
       <div class="wrap topbar-inner">
         <div class="topbar-brand">
-          <img src="logo.svg" alt="">
+          <img src="../assets/icons/logo.svg" alt="">
           <div>SUNDARBAN TRAILS<small>Admin Panel · Bookings & Messages</small></div>
         </div>
         <div class="topbar-actions">
           <button id="refreshBtn" class="btn btn-lime" type="button">রিফ্রেশ ↺</button>
-          <a class="btn btn-outline" href="/">সাইট দেখুন ↗</a>
+          <a class="btn btn-outline" href="../index.html">সাইট দেখুন ↗</a>
           <button id="logoutBtn" class="btn btn-outline" type="button">লগআউট</button>
         </div>
       </div>

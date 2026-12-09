@@ -43,9 +43,23 @@ class AppHandler(http.server.SimpleHTTPRequestHandler):
     def translate_path(self, path):
         clean_path = urllib.parse.urlsplit(path).path
         p = super().translate_path(clean_path)
-        if not os.path.exists(p) and not os.path.splitext(p)[1]:
-            if os.path.exists(p + '.html'):
+        root = os.path.dirname(os.path.abspath(__file__))
+        if not os.path.exists(p):
+            slug = clean_path.strip('/')
+            if not os.path.splitext(p)[1] and os.path.exists(p + '.html'):
                 return p + '.html'
+            base_slug = slug[:-5] if slug.endswith('.html') else slug
+            page_candidate = os.path.join(root, 'pages', f'{base_slug}.html')
+            if os.path.exists(page_candidate):
+                return page_candidate
+            if base_slug.startswith('destination-'):
+                dest_candidate = os.path.join(root, 'pages', 'destinations', f"{base_slug[len('destination-'):]}.html")
+                if os.path.exists(dest_candidate):
+                    return dest_candidate
+            if base_slug.startswith('destinations/'):
+                dest_candidate = os.path.join(root, 'pages', f'{base_slug}.html')
+                if os.path.exists(dest_candidate):
+                    return dest_candidate
         return p
 
     def send_json(self, code, payload):
@@ -342,6 +356,7 @@ class ReuseTCPServer(socketserver.ThreadingTCPServer):
 
 
 if __name__ == '__main__':
-    with ReuseTCPServer(('0.0.0.0', 5500), AppHandler) as httpd:
-        print('Sundarban Trails server running on http://localhost:5500', flush=True)
+    port = int(os.environ.get('PORT', 5500))
+    with ReuseTCPServer(('0.0.0.0', port), AppHandler) as httpd:
+        print(f'Sundarban Trails server running on http://localhost:{port}', flush=True)
         httpd.serve_forever()

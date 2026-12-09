@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title data-bn="ভ্রমণ বুকিং | Sundarban Trails" data-en="Plan & Book | Sundarban Trails">ভ্রমণ বুকিং | Sundarban Trails</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/logo.svg">
+    <link rel="stylesheet" href="../css/style.css">
+  </head>
+  <body>
+    <header class="header">
+      <a class="brand" href="../index.html">
+      <img class="logo-mark" src="../assets/icons/logo.svg" alt="">
+      <span>SUNDARBAN TRAILS<small data-bn="প্রকৃতির টানে, পথের গল্পে" data-en="TRAVEL WITH NATURE">প্রকৃতির টানে, পথের গল্পে</small>
+      </span>
+      </a>
+      <button class="menu" aria-label="মেনু">☰</button>
+      <nav>
+        <a href="../index.html" data-bn="হোম" data-en="Home">হোম</a>
+        <a href="about.html" data-bn="আমাদের গল্প" data-en="Our Story">আমাদের গল্প</a>
+        <a href="destinations.html" data-bn="গন্তব্য" data-en="Destinations">গন্তব্য</a>
+        <a href="packages.html" data-bn="প্যাকেজ" data-en="Packages">প্যাকেজ</a>
+        <a href="tour-cancel.html" data-bn="ট্যুর ক্যানসেল?" data-en="Tour Cancel?">ট্যুর ক্যানসেল?</a>
+        <a href="contact.html" data-bn="যোগাযোগ" data-en="Contact">যোগাযোগ</a>
+        <a class="navbook" href="booking.html" data-bn="ভ্রমণ পরিকল্পনা ↗" data-en="Plan a trip ↗">ভ্রমণ পরিকল্পনা ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="innerhero" style="--photo:url('../assets/images/Sunrise_at_Kuakata_beach__Bangladesh_0b982d4a.jpg')">
+        <div class="wrap">
+          <small data-bn="আপনার যাত্রা এখান থেকেই শুরু" data-en="YOUR JOURNEY STARTS HERE">আপনার যাত্রা এখান থেকেই শুরু</small>
+          <h1 data-bn="চলুন, পরিকল্পনা <em>শুরু করি।</em>" data-en="Let’s start <em>planning.</em>">চলুন, পরিকল্পনা <em>শুরু করি।</em>
+          </h1>
+          <p data-bn="তথ্য দিন, আপনার ভ্রমণের প্রাথমিক হিসাব সঙ্গে সঙ্গে দেখুন।" data-en="Share your details and see an instant trip estimate.">তথ্য দিন, আপনার ভ্রমণের প্রাথমিক হিসাব সঙ্গে সঙ্গে দেখুন।</p>
+        </div>
+      </section>
+      <section class="wrap bookinglayout">
+        <form id="bookingForm" novalidate>
+          <small data-bn="ভ্রমণ অনুরোধ / ০১" data-en="TRIP REQUEST / 01">ভ্রমণ অনুরোধ / ০১</small>
+          <h2 data-bn="আপনার ভ্রমণের <em>তথ্য</em>" data-en="Your trip <em>details</em>">আপনার ভ্রমণের <em>তথ্য</em>
+          </h2>
+          <div class="formgrid">
+            <label>
+            <span data-bn="পুরো নাম" data-en="Full name">পুরো নাম</span>
+            <input id="fullName" required minlength="2" placeholder="আপনার নাম" data-bn-ph="আপনার নাম" data-en-ph="Your name">
+            <small class="error">
+            </small>
+            </label>
+            <label>
+            <span data-bn="ইমেইল" data-en="Email">ইমেইল</span>
+            <input id="email" type="email" required placeholder="name@example.com">
+            <small class="error">
+            </small>
+            </label>
+            <label>
+            <span data-bn="মোবাইল নম্বর" data-en="Phone number">মোবাইল নম্বর</span>
+            <input id="phone" type="tel" required placeholder="+880 1XXXXXXXXX">
+            <small class="error">
+            </small>
+            </label>
+            <label>
+            <span data-bn="ভ্রমণের তারিখ" data-en="Travel date">ভ্রমণের তারিখ</span>
+            <input id="travelDate" type="date" required>
+            <small class="error">
+            </small>
+            </label>
+            <label>
+            <span data-bn="ভ্রমণকারীর সংখ্যা" data-en="Number of travellers">ভ্রমণকারীর সংখ্যা</span>
+            <input id="travellers" type="number" min="1" max="30" value="2" required>
+            <small class="error">
+            </small>
+            </label>
+            <label>
+            <span data-bn="গন্তব্য" data-en="Destination">গন্তব্য</span>
+            <select id="destination" required>
+            <option value="" data-bn="গন্তব্য বেছে নিন" data-en="Select a destination">গন্তব্য বেছে নিন</option>
+            <option value="cox" data-bn="কক্সবাজার" data-en="Cox’s Bazar">কক্সবাজার</option>
+            <option value="sylhet" data-bn="সিলেট ও জাফলং" data-en="Sylhet & Jaflong">সিলেট ও জাফলং</option>
+            <option value="sundarbans" data-bn="সুন্দরবন" data-en="The Sundarbans">সুন্দরবন</option>
+            <option value="bandarban" data-bn="বান্দরবান" data-en="Bandarban">বান্দরবান</option>
+            <option value="sajek" data-bn="সাজেক ভ্যালি" data-en="Sajek Valley">সাজেক ভ্যালি</option>
+            <option value="rangamati" data-bn="রাঙামাটি ও কাপ্তাই" data-en="Rangamati & Kaptai">রাঙামাটি ও কাপ্তাই</option>
+            <option value="sreemangal" data-bn="শ্রীমঙ্গল" data-en="Sreemangal">শ্রীমঙ্গল</option>
+            <option value="ratargul" data-bn="রাতারগুল" data-en="Ratargul Swamp Forest">রাতারগুল</option>
+            <option value="kuakata" data-bn="কুয়াকাটা" data-en="Kuakata">কুয়াকাটা</option>
+            <option value="saint" data-bn="সেন্ট মার্টিন" data-en="Saint Martin’s Island">সেন্ট মার্টিন</option>
+            <option value="madhab" data-bn="মাধবকুণ্ড" data-en="Madhabkunda Waterfall">মাধবকুণ্ড</option>
+            <option value="tanguar" data-bn="টাঙ্গুয়ার হাওর" data-en="Tanguar Haor">টাঙ্গুয়ার হাওর</option>
+            </select>
+            <small class="error">
+            </small>
+            </label>
+            <fieldset class="full">
+              <legend data-bn="ভ্রমণের ধরন" data-en="Tour type">ভ্রমণের ধরন</legend>
+              <label class="choice">
+              <input type="radio" name="tour" value="group" checked>
+              <span data-bn="গ্রুপ ট্যুর" data-en="Group tour">গ্রুপ ট্যুর</span>
+              </label>
+              <label class="choice">
+              <input type="radio" name="tour" value="private">
+              <span data-bn="প্রাইভেট ট্যুর" data-en="Private tour">প্রাইভেট ট্যুর</span>
+              </label>
+              <label class="choice">
+              <input type="radio" name="tour" value="family">
+              <span data-bn="ফ্যামিলি ট্যুর" data-en="Family tour">ফ্যামিলি ট্যুর</span>
+              </label>
+            </fieldset>
+            <fieldset class="full">
+              <legend data-bn="অতিরিক্ত সুবিধা" data-en="Add-ons">অতিরিক্ত সুবিধা</legend>
+              <label class="choice">
+              <input type="checkbox" class="addon" data-cost="1800">
+              <span data-bn="হোটেল আপগ্রেড (+৳১,৮০০/জন)" data-en="Hotel upgrade (+৳1,800/person)">হোটেল আপগ্রেড (+৳১,৮০০/জন)</span>
+              </label>
+              <label class="choice">
+              <input type="checkbox" class="addon" data-cost="700">
+              <span data-bn="অতিরিক্ত গাইড (+৳৭০০/জন)" data-en="Extra guide (+৳700/person)">অতিরিক্ত গাইড (+৳৭০০/জন)</span>
+              </label>
+            </fieldset>
+            <label class="full">
+            <span data-bn="বিশেষ নোট" data-en="Special notes">বিশেষ নোট</span>
+            <textarea rows="4" placeholder="আপনার পছন্দ বা অনুরোধ..." data-bn-ph="আপনার পছন্দ বা অনুরোধ..." data-en-ph="Your preferences or requests...">
+            </textarea>
+            </label>
+            <div class="full actions">
+              <button class="btn dark" type="submit" data-bn="বুকিং অনুরোধ পাঠান ↗" data-en="Send booking request ↗">বুকিং অনুরোধ পাঠান ↗</button>
+              <button class="btn reset" type="reset" data-bn="ফর্ম রিসেট" data-en="Reset form">ফর্ম রিসেট</button>
+            </div>
+            <p class="status full" id="bookingStatus" aria-live="polite">
+            </p>
+          </div>
+        </form>
+        <aside class="estimate">
+          <small data-bn="তাৎক্ষণিক ভ্রমণ হিসাব" data-en="LIVE TRIP ESTIMATE">তাৎক্ষণিক ভ্রমণ হিসাব</small>
+          <h3 data-bn="আপনার ভ্রমণের <em>হিসাব</em>" data-en="Your trip <em>estimate</em>">আপনার ভ্রমণের <em>হিসাব</em>
+          </h3>
+          <label>
+          <span data-bn="প্যাকেজ বেছে নিন" data-en="Choose package">প্যাকেজ বেছে নিন</span>
+          <select id="packagePrice">
+          <option value="3500" data-bn="একদিনের ছুটি · ৳৩,৫০০" data-en="Day Wander · ৳3,500">একদিনের ছুটি · ৳৩,৫০০</option>
+          <option value="8900" selected data-bn="প্রকৃতির ছোঁয়া · ৳৮,৯০০" data-en="Wild Escape · ৳8,900">প্রকৃতির ছোঁয়া · ৳৮,৯০০</option>
+          <option value="14500" data-bn="নিজের মতো ভ্রমণ · ৳১৪,৫০০" data-en="Deep Explore · ৳14,500">নিজের মতো ভ্রমণ · ৳১৪,৫০০</option>
+          </select>
+          </label>
+          <div>
+            <span data-bn="জনপ্রতি প্যাকেজ" data-en="Package per person">জনপ্রতি প্যাকেজ</span>
+            <b id="unit">৳৮,৯০০</b>
+          </div>
+          <div>
+            <span data-bn="ভ্রমণকারী" data-en="Travellers">ভ্রমণকারী</span>
+            <b id="people">২</b>
+          </div>
+          <div>
+            <span data-bn="অ্যাড-অন" data-en="Add-ons">অ্যাড-অন</span>
+            <b id="addons">৳০</b>
+          </div>
+          <div>
+            <span data-bn="গ্রুপ ছাড় (৫+ জনে ১০%)" data-en="Group discount (10% for 5+)">গ্রুপ ছাড় (৫+ জনে ১০%)</span>
+            <b id="discount">−৳০</b>
+          </div>
+          <strong>
+          <span data-bn="সর্বমোট আনুমানিক" data-en="Estimated total">সর্বমোট আনুমানিক</span>
+          <em id="total">৳১৭,৮০০</em>
+          </strong>
+          <p data-bn="এটি প্রাথমিক হিসাব। চূড়ান্ত মূল্য ও বুকিং এজেন্সির সঙ্গে নিশ্চিত করতে হবে।" data-en="This is an initial estimate. Final pricing and booking must be confirmed with the agency.">এটি প্রাথমিক হিসাব। চূড়ান্ত মূল্য ও বুকিং এজেন্সির সঙ্গে নিশ্চিত করতে হবে।</p>
+        </aside>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap foot">
+        <div class="foot-brand">
+          <div class="brand">
+            <img class="logo-mark" src="../assets/icons/logo.svg" alt="">
+            <span>SUNDARBAN TRAILS<small data-bn="প্রকৃতির টানে, পথের গল্পে" data-en="TRAVEL WITH NATURE">প্রকৃতির টানে, পথের গল্পে</small>
+            </span>
+          </div>
+          <p data-bn="বাংলাদেশের প্রকৃতি, মানুষের গল্প আর পথের সৌন্দর্য—আরও গভীরভাবে অনুভব করুন।" data-en="Feel Bangladesh’s landscapes, local stories and quiet beauty more deeply.">বাংলাদেশের প্রকৃতি, মানুষের গল্প আর পথের সৌন্দর্য—আরও গভীরভাবে অনুভব করুন।</p>
+        </div>
+        <div class="foot-col">
+          <h4 data-bn="পেজসমূহ" data-en="Explore">পেজসমূহ</h4>
+          <a href="about.html" data-bn="আমাদের গল্প" data-en="Our Story">আমাদের গল্প</a>
+          <a href="destinations.html" data-bn="গন্তব্য" data-en="Destinations">গন্তব্য</a>
+          <a href="packages.html" data-bn="প্যাকেজ" data-en="Packages">প্যাকেজ</a>
+          <a href="booking.html" data-bn="ভ্রমণ পরিকল্পনা" data-en="Plan a trip">ভ্রমণ পরিকল্পনা</a>
+          <a href="tour-cancel.html" data-bn="ট্যুর ক্যানসেল?" data-en="Tour Cancel?">ট্যুর ক্যানসেল?</a>
+          <a href="tour-cancel-department.html" data-bn="ট্যুর ক্যানসেল ডিপার্টমেন্ট" data-en="Tour Cancel Dept">ট্যুর ক্যানসেল ডিপার্টমেন্ট</a>
+          <a href="contact.html" data-bn="যোগাযোগ" data-en="Contact">যোগাযোগ</a>
+        </div>
+        <div class="foot-col">
+          <h4 data-bn="যোগাযোগ" data-en="Get in Touch">যোগাযোগ</h4>
+          <a href="tel:+8801521702979">
+          <span data-bn="ফোন: ০১৫২১-৭০২৯৭৯" data-en="Phone: +880 1521-702979">ফোন: ০১৫২১-৭০২৯৭৯</span>
+          </a>
+          <a href="https://wa.me/8801521702979" target="_blank" rel="noopener noreferrer">
+          <span data-bn="WhatsApp: ০১৫২১-৭০২৯৭৯ ↗" data-en="WhatsApp: +880 1521-702979 ↗">WhatsApp: ০১৫২১-৭০২৯৭৯ ↗</span>
+          </a>
+          <a href="mailto:joy185c@gmail.com">
+          <span data-bn="ইমেইল: joy185c@gmail.com" data-en="Email: joy185c@gmail.com">ইমেইল: joy185c@gmail.com</span>
+          </a>
+        </div>
+      </div>
+      <div class="wrap footnote">
+        <span data-bn="© ২০২৬ সুন্দরবন ট্রেইলস · প্রকৃতির প্রতি যত্নশীল ভ্রমণ" data-en="© 2026 Sundarban Trails · Nature with care">© ২০২৬ সুন্দরবন ট্রেইলস · প্রকৃতির প্রতি যত্নশীল ভ্রমণ</span>
+        <span>Developed by <a href="https://joykumaryuv.me" target="_blank" rel="noopener noreferrer">Joy Sarkar</a>
+        </span>
+      </div>
+    </footer>
+    <button class="lang" aria-label="ভাষা পরিবর্তন">
+    <span>বাং</span>
+    <span>EN</span>
+    </button>
+    <a class="wa" href="https://wa.me/8801521702979" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp: 01521702979">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12.04 2a9.9 9.9 0 0 0-8.52 14.95L2 22l5.2-1.36A9.9 9.9 0 1 0 12.04 2Zm5.78 14.02c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.13.1-1.82-.12-.42-.14-.96-.32-1.65-.62-2.9-1.25-4.8-4.18-4.95-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.02-2.41.27-.29.59-.36.79-.36h.57c.18 0 .43-.07.67.51.24.59.82 2.04.89 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.18-.31.4-.44.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.68 2.09 1.15 1.03 2.12 1.35 2.42 1.5.3.15.47.12.64-.08.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.7-.17 1.38Z"/>
+    </svg>
+    </a>
+    <button class="top" aria-label="উপরে যান">↑</button>
+    <script src="../js/main.js" defer>
+    </script>
+  </body>
+</html>

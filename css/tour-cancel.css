@@ -1,5 +1,5 @@
 /* Tour Cancel Keno? & Tour Cancel Department */
-.tcd-hero{min-height:420px;padding:160px 0 64px;background:linear-gradient(110deg,rgba(8,41,30,.92),rgba(16,59,44,.82)),url('images/tea-garden.jpg') center/cover no-repeat;color:#fff}
+.tcd-hero{min-height:420px;padding:160px 0 64px;background:linear-gradient(110deg,rgba(8,41,30,.92),rgba(16,59,44,.82)),url('../assets/images/tea-garden.jpg') center/cover no-repeat;color:#fff}
 .tcd-hero small{display:inline-block;padding:4px 12px;border:1px solid rgba(217,239,131,.35);border-radius:999px;font-size:12px;font-weight:600;color:#d9ef83;margin-bottom:16px}
 .tcd-hero h1{margin:0 0 12px;font-size:clamp(2.2rem,5vw,4rem);line-height:1.18;color:#fff}
 .tcd-hero h1 em{color:#d9ef83;font-style:normal}

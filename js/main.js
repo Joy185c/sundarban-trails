@@ -2,11 +2,15 @@ document.addEventListener('DOMContentLoaded',()=>{
  const nav=document.querySelector('.header nav');
  document.querySelector('.menu')?.addEventListener('click',()=>nav.classList.toggle('open'));
 
- const rawPath=location.pathname.split('/').pop()||'index.html';
- const curPage=rawPath.endsWith('.html')?rawPath:(rawPath?rawPath+'.html':'index.html');
- const navTarget=curPage.startsWith('destination-')?'destinations.html':(curPage==='tour-cancel-department.html'?'tour-cancel.html':curPage);
+ const rawPath=location.pathname.replace(/\/+$/,'');
+ const lastSeg=rawPath.split('/').pop()||'index.html';
+ const curSlug=lastSeg.replace(/\.html$/,'')||'index';
+ const navSlug=rawPath.includes('/destinations/')||curSlug.startsWith('destination-')
+  ?'destinations'
+  :(curSlug==='tour-cancel-department'?'tour-cancel':curSlug);
  document.querySelectorAll('.header nav a').forEach(a=>{
-  if(a.getAttribute('href')===navTarget&&!a.classList.contains('navbook')){
+  const hrefSlug=(a.getAttribute('href')||'').split('?')[0].split('/').pop().replace(/\.html$/,'')||'index';
+  if(hrefSlug===navSlug&&!a.classList.contains('navbook')){
    a.classList.add('active');
    a.setAttribute('aria-current','page');
   }
