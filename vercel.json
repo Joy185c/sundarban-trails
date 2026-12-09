@@ -2,6 +2,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/images/:file*", "destination": "/assets/images/:file*" },
     { "source": "/about", "destination": "/pages/about.html" },
     { "source": "/about.html", "destination": "/pages/about.html" },
     { "source": "/destinations", "destination": "/pages/destinations.html" },

@@ -270,6 +270,16 @@ body.en .lang span:last-child {
   transition:opacity .9s;
 }
 
+.slide-bg {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  z-index:0;
+}
+
 .slide.active {
   opacity:1;
   visibility:visible;
@@ -278,6 +288,7 @@ body.en .lang span:last-child {
 .shade {
   position:absolute;
   inset:0;
+  z-index:1;
   background:linear-gradient(90deg,#061c14dc,#061c1480 55%,#061c1420),linear-gradient(0deg,#061c1499,transparent 45%);
 }
 
@@ -375,6 +386,7 @@ body.en .heroText>small,body.en .innerhero small,body.en .secthead small,body.en
 
 .slide>label {
   position:absolute;
+  z-index:2;
   right:5%;
   bottom:18%;
   font:600 11px Manrope,"Hind Siliguri",sans-serif;
@@ -383,6 +395,7 @@ body.en .heroText>small,body.en .innerhero small,body.en .secthead small,body.en
 
 .dots {
   position:absolute;
+  z-index:2;
   bottom:28px;
   left:50%;
   transform:translateX(-50%);
